@@ -1,14 +1,7 @@
-cmake_minimum_required(VERSION 4.0)
+cmake_minimum_required(VERSION 4.4)
 
-if(APPLE)
-    if(DEFINED ENV{CONDA_BUILD})
-        set(
-            CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS
-            "$ENV{BUILD_PREFIX}/bin/clang-scan-deps"
-        )
-    else()
-        set(CMAKE_LINKER_TYPE LLD)
-    endif()
+if(APPLE AND NOT DEFINED ENV{CONDA_BUILD})
+    set(CMAKE_LINKER_TYPE LLD)
 endif()
 
 project(

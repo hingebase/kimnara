@@ -1,22 +1,13 @@
-cmake_minimum_required(VERSION 4.0)
+cmake_minimum_required(VERSION 4.4)
 
-if(APPLE)
-    if(DEFINED ENV{CONDA_BUILD})
-        # CMake requires a prefix for clang-scan-deps while conda-forge doesn't
-        # provide it, see https://gitlab.kitware.com/cmake/cmake/-/blob/v4.0.0/Modules/Compiler/Clang-FindBinUtils.cmake#L51-54
-        set(
-            CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS
-            "$ENV{BUILD_PREFIX}/bin/clang-scan-deps"
-        )
-    elseif(
+if(APPLE AND NOT DEFINED ENV{CONDA_BUILD})
+    if(
         "$ENV{PIXI_PROJECT_NAME}" STREQUAL "kimnara"
         AND "$ENV{PIXI_ENVIRONMENT_NAME}" STREQUAL "clangd"
     )
+        # CMake requires a prefix for llvm-ar while conda-forge doesn't
+        # provide it, see https://gitlab.kitware.com/cmake/cmake/-/blob/v4.4.0/Modules/Compiler/Clang-FindBinUtils.cmake#L27-30
         set(CMAKE_CXX_COMPILER_AR "$ENV{CONDA_PREFIX}/bin/llvm-ar")
-        set(
-            CMAKE_CXX_COMPILER_CLANG_SCAN_DEPS
-            "$ENV{CONDA_PREFIX}/bin/clang-scan-deps"
-        )
         set(CMAKE_CXX_COMPILER_RANLIB "$ENV{CONDA_PREFIX}/bin/llvm-ranlib")
     else()
         set(CMAKE_LINKER_TYPE LLD)
