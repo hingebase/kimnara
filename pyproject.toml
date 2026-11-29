@@ -55,6 +55,7 @@ dependencies = [
     "optype[numpy] >=0.13.3,<2.0.0",
     "pint >=0.26.1,<2.0.0",
     "pydantic >=2.12.4,<4.0.0",
+    "setuptools >=84.2.0",
     "spydlog >=1.0.1,<2.0.0",
     "typing-extensions >=4.16.0,<5.0.0",
 ]
