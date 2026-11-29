@@ -350,7 +350,7 @@ class _NumbaUFuncBase[T, N](_UFunc[T], _common.UFuncWrapper[T]):
 
     @override
     def wrap_call(self, **kwargs: Unpack[UFuncKwargs]) -> Callable[
-        [Unpack[tuple[ArrayLike[Scalar], ...]]],
+        [*tuple[ArrayLike[Scalar], ...]],
         ArrayLike[Scalar] | tuple[ArrayLike[Scalar], ...],
     ]:
         return lambda *args: self._ufunc(*args, **kwargs)

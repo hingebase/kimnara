@@ -62,7 +62,7 @@ endif()
 function(kimnara_add_module NAME SOURCE)
     nanobind_add_module(
         ${NAME}
-        STABLE_ABI  # Will be ignored on unsupported Python versions
+        STABLE_ABI
         LTO
         NB_DOMAIN ${SKBUILD_PROJECT_NAME}
         ${SOURCE}

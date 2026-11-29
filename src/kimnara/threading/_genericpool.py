@@ -27,7 +27,7 @@ import sysconfig
 import threading
 import warnings
 from collections.abc import Callable, Sequence
-from typing import TYPE_CHECKING, Any, Literal, NoReturn, Protocol, Unpack
+from typing import TYPE_CHECKING, Any, Literal, NoReturn, Protocol
 
 import numpy as np
 import numpy.typing as npt
@@ -80,7 +80,7 @@ class NumPyVectorize(np.vectorize, abc.ABC):
     def _vectorize_call_with_signature(
         self,
         func: Callable[
-            [Unpack[tuple[Any, ...]]],
+            [*tuple[Any, ...]],
             ArrayLike[np.generic] | tuple[ArrayLike[np.generic], ...],
         ],
         args: Sequence[npt.ArrayLike],

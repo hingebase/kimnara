@@ -38,7 +38,7 @@ else:
     def cast_(typ: str, val: object) -> object:
         raise NotImplementedError
 
-_DTYPES = np.bool_, np.integer, np.floating, np.complexfloating
+_DTypes = np.bool_ | np.integer | np.floating | np.complexfloating
 
 
 @numba.extending.overload(  # pyright: ignore[reportUnknownMemberType, reportUntypedFunctionDecorator]
@@ -77,7 +77,7 @@ def _(
             raise NotImplementedError
         [arg] = _spec.TypingContext.parse_args(inspected)
         dtype = arg.type
-        if not (inspect.isclass(dtype) and issubclass(dtype, _DTYPES)):
+        if not (inspect.isclass(dtype) and issubclass(dtype, _DTypes)):
             raise NotImplementedError
         f = types.CPointer(numba.np.numpy_support.from_dtype(dtype))  # pyright: ignore[reportUnknownArgumentType, reportUnknownMemberType]
         return (  # pyright: ignore[reportUnknownVariableType]
