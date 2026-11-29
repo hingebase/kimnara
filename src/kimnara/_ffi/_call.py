@@ -28,7 +28,7 @@ import executing
 import numba.extending  # pyright: ignore[reportMissingTypeStubs]
 from llvmlite import binding  # pyright: ignore[reportMissingTypeStubs]
 from numba.core import bytecode, ir, registry, typeinfer, types  # pyright: ignore[reportMissingTypeStubs]
-from numba.core.typing import context, ctypes_utils, templates, typeof  # pyright: ignore[reportMissingTypeStubs]
+from numba.core.typing import context, ctypes_utils, typeof  # pyright: ignore[reportMissingTypeStubs]
 
 import kimnara as kn
 from kimnara import _numba, _spec, _utils
@@ -353,9 +353,8 @@ def _(argtype: types.ArrayCTypes) -> types.CPointer:
 
 @_to_numba.register
 def _(argtype: types.Dispatcher) -> types.ExternalFunctionPointer:
-    dispatcher = cast("registry.CPUDispatcher", argtype.dispatcher)
-    [cres] = dispatcher.overloads.values()  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
-    sig = cast("templates.Signature", cres.signature)
+    disp = cast("registry.CPUDispatcher", argtype.dispatcher)
+    sig = _utils.get_signature(disp)
     return types.ExternalFunctionPointer(sig, None)
 
 

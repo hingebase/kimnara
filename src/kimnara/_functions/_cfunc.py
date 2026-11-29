@@ -98,7 +98,6 @@ class NumbaCFunc(_CFunc, _common.Dispatchable):
         *,
         boundscheck: bool | None = None,
         cache: bool | None = None,
-        error_model: Literal["python", "numpy"] = "numpy",
         fastmath: FastMathOptions = False,
         forceinline: bool = False,
         inline: Literal["always", "never"] | CustomInliningRule = "never",
@@ -110,10 +109,10 @@ class NumbaCFunc(_CFunc, _common.Dispatchable):
         restype = self.restype.to_numba()
         sig = restype(*argtypes)  # pyright: ignore[reportUnknownVariableType]
         decorator = numba.njit(  # pyright: ignore[reportCallIssue, reportUnknownMemberType, reportUnknownVariableType]
-            sig,
+            [sig],
             boundscheck=boundscheck,
             cache=_common.can_cache(wrapped, cache=cache),
-            error_model=error_model,
+            error_model="numpy",
             fastmath=fastmath,  # pyright: ignore[reportArgumentType]
             forceinline=forceinline,
             inline=inline,
@@ -252,8 +251,7 @@ def _(
         ftype.cconv = toty.cconv  # pyright: ignore[reportUnknownMemberType]
     else:
         disp = cast("registry.CPUDispatcher", fromty.dispatcher)
-        [cres] = disp.overloads.values()  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
-        ftype = types.FunctionType(cast("templates.Signature", cres.signature))
+        ftype = types.FunctionType(_utils.get_signature(disp))
     val = lower_cast_dispatcher_to_function_type(  # pyright: ignore[reportUnknownVariableType]
         context, builder, fromty, ftype, val)
     return _lower_cast_function_type_to_function_pointer(

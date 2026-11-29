@@ -12,7 +12,7 @@
 # implied. See the License for the specific language governing
 # permissions and limitations under the License.
 
-__all__ = ["NumbaFunc", "Output", "Outputs", "PyFunc"]
+__all__ = ["NumbaFunc", "Output", "Outputs", "PyFunc", "RestrictedNumbaFunc"]
 
 from collections.abc import Callable
 from typing import Literal, cast, overload, override
@@ -198,4 +198,39 @@ class PyFunc[T](_Func[T]):
             allow_units=True,
             ndim=None,
             pad_value=pad_value,
+        )
+
+
+class RestrictedNumbaFunc[T](NumbaFunc[T]):
+    @override
+    def input_context(
+        self,
+        align: "kn.Alignment",
+        pad_value: complex | None,
+    ) -> _spec.TypingContext:
+        allow_align = frozenset([kn.A, kn.C, kn.F])
+        return _spec.TypingContext(
+            align=align if align in allow_align else kn.A,
+            allow_align=allow_align,
+            allow_array=True,
+            allow_optional=True,
+            allow_scalar=True,
+            readonly=True,
+        )
+
+    @override
+    def output_context(
+        self,
+        align: "kn.Alignment",
+        pad_value: complex | None,
+    ) -> _spec.TypingContext:
+        allow_align = frozenset([kn.A, kn.C, kn.F])
+        return _spec.TypingContext(
+            align=align if align in allow_align else kn.A,
+            allow_align=allow_align,
+            allow_array=True,
+            allow_none=True,
+            allow_optional=True,
+            allow_scalar=True,
+            allow_tuple="nested",
         )
