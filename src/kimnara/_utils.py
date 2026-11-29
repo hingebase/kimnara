@@ -17,6 +17,7 @@ __all__ = [
     "at_least_1d",
     "base_repr",
     "function_base",
+    "get_signature",
     "is_editable",
     "libc",
     "num",
@@ -37,6 +38,8 @@ from typing import TYPE_CHECKING, Any, NoReturn, Protocol, TypeGuard, cast
 import numpy as np
 import numpy.typing as npt
 import optype.numpy as onp
+from numba.core.dispatcher import Dispatcher  # pyright: ignore[reportMissingTypeStubs]
+from numba.core.typing.templates import Signature  # pyright: ignore[reportMissingTypeStubs]
 from numpy.lib import _function_base_impl  # ruff: ignore[import-private-name]
 
 from kimnara._typing import ArrayLike, Scalar
@@ -107,6 +110,11 @@ def calculate_padding(
         message = f"{np.dtype(dtype)!r} is unsupported in Kimnara"
         raise TypeError(message)
     return quot
+
+
+def get_signature(disp: Dispatcher) -> Signature:
+    [cres] = disp.overloads.values()  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
+    return cast("Signature", cres.signature)
 
 
 @functools.lru_cache(maxsize=1)
