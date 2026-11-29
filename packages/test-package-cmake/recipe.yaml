@@ -26,7 +26,7 @@ requirements:
     # https://discourse.cmake.org/t/cmake-3-28-cmake-cxx-compiler-clang-scan-deps-notfound-not-found/9244
     - if: osx
       then: clang-tools
-    - cmake >=4.0.0
+    - cmake >=4.4.0
     - ${{ compiler("cxx") }}
     - ninja >=1.11.1,<2.0.0
     - ${{ stdlib("c") }}
