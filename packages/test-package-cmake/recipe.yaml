@@ -14,6 +14,8 @@ build:
     content:
       - if: unix
         then: test ! -d .pixi
+      - if: osx and x86_64
+        then: export PATH="$BUILD_PREFIX/extras/Contents/bin:$PATH"
       - cd packages/test-package-cmake
       - uv pip install --no-deps --no-build-isolation -vv --system .
     env:

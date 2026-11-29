@@ -151,10 +151,15 @@ tbb-devel = ">=2021.6.0,<=2023.1.0"
 [feature.clangd.target]
 linux-64 = { dependencies = { gxx_linux-64 = ">=16.2.0" } }
 linux-aarch64 = { dependencies = { gxx_linux-aarch64 = ">=16.2.0" } }
-osx-64 = { dependencies = { clangxx_osx-64 = ">=21.1.0" } }
 osx-arm64 = { dependencies = { clangxx_osx-arm64 = ">=23.1.0" } }
 # https://discourse.cmake.org/t/cmake-3-28-cmake-cxx-compiler-clang-scan-deps-notfound-not-found/9244
 osx = { dependencies = { clang-tools = { workspace = true } } }
+
+[feature.clangd.target.osx-64.dependencies]
+clangxx_osx-64 = ">=21.1.0"
+
+[feature.clangd.target.osx-64.activation.env]
+PATH = "$CONDA_PREFIX/extras/Contents/bin:$PATH"
 
 [feature.clangd.target.win-64.dependencies]
 vs_win-64 = "2026.2.*"
