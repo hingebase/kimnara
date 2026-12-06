@@ -15,7 +15,6 @@
 import sys
 import warnings
 from collections.abc import Callable
-from types import MappingProxyType
 from typing import (
     TYPE_CHECKING,
     Any,
@@ -157,8 +156,11 @@ class Module:
         return decorator
 
     @property
-    def exported_functions(self) -> MappingProxyType[str, _ExportEntryEx]:
-        return MappingProxyType(self._exported_functions)
+    def export_entries(self) -> list[_ExportEntryEx]:
+        return sorted(
+            self._exported_functions.values(),
+            key=lambda entry: entry.inner.symbol,
+        )
 
     @overload
     def func[T: _func.Output](
