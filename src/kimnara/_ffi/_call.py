@@ -21,7 +21,7 @@ import inspect
 import sys
 import textwrap
 from collections.abc import Callable
-from types import ModuleType, SimpleNamespace
+from types import FunctionType, SimpleNamespace
 from typing import Any, cast, no_type_check
 
 import executing
@@ -205,7 +205,7 @@ def _resolve(
     loc = cast("ir.Loc", constr.loc)
     line = cast("int", loc.line)
     func_id = cast("bytecode.FunctionIdentity", frame.func_id)
-    caller = cast("Callable[..., Any]", func_id.func)  # pyright: ignore[reportAttributeAccessIssue]
+    caller = cast("FunctionType", func_id.func)  # pyright: ignore[reportAttributeAccessIssue]
     lines, lnum = inspect.getsourcelines(caller)
     tree = ast.parse(textwrap.dedent("".join(lines)))
     node = _visit(tree, line - lnum + 1)
@@ -278,8 +278,8 @@ def _(
     expr = _expr(node.annotation)
     filename = cast("str", func_id.filename)  # pyright: ignore[reportAttributeAccessIssue]
     code = compile(expr, filename, "eval")
-    module = cast("ModuleType", func_id.module)  # pyright: ignore[reportAttributeAccessIssue]
-    ann = eval(code, vars(module))  # ruff: ignore[suspicious-eval-usage]
+    func = cast("FunctionType", func_id.func)  # pyright: ignore[reportAttributeAccessIssue]
+    ann = eval(code, func.__globals__)  # ruff: ignore[suspicious-eval-usage]
     ctx = _spec.TypingContext(
         align=kn.A,
         allow_pointer=True,
