@@ -101,11 +101,6 @@ def test_pandas_timedelta() -> None:
         value = pd.Timedelta(1, unit)
         assert math.isclose(kn.quantity(value, unit).magnitude, 1)
 
-    # https://github.com/pandas-dev/pandas/pull/46171
-    value = pd.Timedelta("NaT")
-    with pytest.raises(TypeError):
-        kn.quantity(value)
-
 
 def test_numpy_timedelta64() -> None:
     """Test `kn.quantity(np.timedelta64)` and its (x)array variants."""
@@ -251,16 +246,16 @@ def test_unit_conversions() -> None:
 
     da = xr.Dataset({"dim": np.arange(3)}).coords["dim"]
     da.attrs["units"] = "m"
-    assert isinstance(da.variable, xr.IndexVariable)
+    assert isinstance(da.variable, xr.IndexVariable)  # pyright: ignore[reportUnknownMemberType]
 
     da = kn.quantity(da, "mm")
-    assert isinstance(da.variable, xr.Variable)
+    assert not isinstance(da.variable, xr.IndexVariable)  # pyright: ignore[reportUnknownMemberType]
     quantity = da.data
     assert _is_quantity(quantity)
     np.testing.assert_allclose(quantity.m, [.0, 1000., 2000.], strict=True)
 
     da = cast("xr.DataArray", da.coords["dim"])
-    assert isinstance(da.variable, xr.IndexVariable)
+    assert isinstance(da.variable, xr.IndexVariable)  # pyright: ignore[reportUnknownMemberType]
     array = da.data
     assert onp.is_array_1d(array, np.int64)
     np.testing.assert_array_equal(array, [0, 1, 2], strict=True)

@@ -16,7 +16,7 @@ __all__ = ["quantity"]
 
 import datetime as dt
 import functools
-from typing import TYPE_CHECKING, Any, cast, overload
+from typing import Any, cast, overload
 
 import numpy as np
 import numpy.typing as npt
@@ -28,16 +28,6 @@ from pint.facets.numpy.quantity import NumpyQuantity
 
 from kimnara import _spec, _utils
 from kimnara._typing import ArrayLike, Numeric, NumericInput
-
-if TYPE_CHECKING:
-    from typing import type_check_only
-
-    import metpy  # pyright: ignore[reportMissingTypeStubs]
-
-    @type_check_only
-    class _DataArray(xr.DataArray):
-        @property
-        def metpy(self) -> metpy.MetPyDataArrayAccessor: ...
 
 _Quantity = _spec.ureg.Quantity
 
@@ -146,12 +136,12 @@ def _(value: NumpyQuantity[Any], units: str | None) -> pint.Quantity:
     return value.to(units)  # pyright: ignore[reportUnknownMemberType]
 
 
-@_quantity.register(xr.DataArray)
-def _(value: "_DataArray", units: str | None) -> xr.DataArray:
-    if isinstance(value.variable, xr.IndexVariable):
+@_quantity.register
+def _(value: xr.DataArray, units: str | None) -> xr.DataArray:
+    if isinstance(value.variable, xr.IndexVariable):  # pyright: ignore[reportUnknownMemberType]
         value = value._replace(value.variable.to_base_variable())  # pyright: ignore[reportUnknownMemberType, reportPrivateUsage]
     if "units" in value.attrs:
-        value = cast("_DataArray", value.metpy.quantify())
+        value = cast("xr.DataArray", value.metpy.quantify())
     return value.copy(deep=False, data=_quantity(value.data, units))
 
 

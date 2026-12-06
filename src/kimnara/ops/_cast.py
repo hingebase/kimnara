@@ -29,7 +29,7 @@ import kimnara as kn
 from kimnara import _spec
 
 if TYPE_CHECKING:
-    from types import ModuleType
+    from types import FunctionType
     from typing import cast as cast_
 
     from _typeshed import Unused
@@ -70,7 +70,7 @@ def _(
         func_id = cast("bytecode.FunctionIdentity", frame.func_id)
         annotation = evaluate_forward_ref(
             ForwardRef(cast("str", typ.literal_value)),
-            owner=cast("ModuleType | None", func_id.module),  # pyright: ignore[reportAttributeAccessIssue]
+            owner=cast("FunctionType", func_id.func),  # pyright: ignore[reportAttributeAccessIssue]
         )
         inspected = _spec.TypingContext.parse(annotation).type
         if get_origin(inspected) is not kn.typing.CPointer:
