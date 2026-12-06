@@ -55,6 +55,7 @@ dependencies = [
     "optype[numpy] >=0.13.3,<2.0.0",
     "pint >=0.26.1,<2.0.0",
     "pydantic >=2.12.4,<4.0.0",
+    "setuptools >=84.2.0",
     "spydlog >=1.0.1,<2.0.0",
     "typing-extensions >=4.16.0,<5.0.0",
 ]
@@ -81,6 +82,7 @@ dev = [
     "pytest >=9.2.0",
     "ruff >=0.17.6",
     "ryl >=0.30.0; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+    "scikit-build-core >=0.11.3,<2.0.0",
     "scipy-stubs >=1.14.1,<2.0.0",
     "test-package-cmake",
     "tombi >=1.11.3",

@@ -171,7 +171,6 @@ def cfunc(
     *,
     boundscheck: bool | None = ...,
     cache: bool | None = ...,
-    error_model: Literal["python", "numpy"] = ...,
     fastmath: FastMathOptions = ...,
     forceinline: bool = ...,
     inline: Literal["always", "never"] | CustomInliningRule = ...,
@@ -187,7 +186,6 @@ def cfunc(  # ruff: ignore[too-many-arguments]
     *,
     boundscheck: bool | None = None,
     cache: bool | None = None,
-    error_model: Literal["python", "numpy"] = "numpy",
     fastmath: FastMathOptions = False,
     forceinline: bool = False,
     inline: Literal["always", "never"] | CustomInliningRule = "never",
@@ -200,19 +198,18 @@ def cfunc(  # ruff: ignore[too-many-arguments]
     if not nopython:
         return _cfunc.PyCFunc
 
-    def wrapper(wrapped: Callable[..., object], /) -> _cfunc.NumbaCFunc:
+    def decorator(wrapped: Callable[..., object], /) -> _cfunc.NumbaCFunc:
         return _cfunc.NumbaCFunc(
             wrapped,
             boundscheck=boundscheck,
             cache=cache,
-            error_model=error_model,
             fastmath=fastmath,
             forceinline=forceinline,
             inline=inline,
             parallel=parallel,
             pipeline_class=pipeline_class,
         )
-    return wrapper
+    return decorator
 
 
 @overload
@@ -285,7 +282,7 @@ def func(  # ruff: ignore[too-many-arguments]
             return _func.PyFunc(wrapped, align=align, pad_value=pad_value)
         return pyfunc
 
-    def wrapper[T](wrapped: Callable[..., T], /) -> _func.NumbaFunc[T]:
+    def decorator[T](wrapped: Callable[..., T], /) -> _func.NumbaFunc[T]:
         return _func.NumbaFunc(
             wrapped,
             align=align,
@@ -300,7 +297,7 @@ def func(  # ruff: ignore[too-many-arguments]
             parallel=parallel,
             pipeline_class=pipeline_class,
         )
-    return wrapper
+    return decorator
 
 
 @overload
@@ -381,7 +378,7 @@ def gufunc(  # ruff: ignore[too-many-arguments]
             )
         return numba_gufunc
 
-    def wrapper(
+    def decorator(
         wrapped: Callable[..., None],
         /,
     ) -> _gufunc.NumbaParallelGUFunc:
@@ -395,7 +392,7 @@ def gufunc(  # ruff: ignore[too-many-arguments]
             pad_value=pad_value,
             parallel=parallel,
         )
-    return wrapper
+    return decorator
 
 
 @overload
@@ -490,7 +487,7 @@ def ufunc(  # ruff: ignore[too-many-arguments]
             )
         return numba_ufunc
 
-    def wrapper[T](
+    def decorator[T](
         wrapped: Callable[..., T],
         /,
     ) -> _ufunc.NumbaParallelUFunc[T]:
@@ -502,4 +499,4 @@ def ufunc(  # ruff: ignore[too-many-arguments]
             identity=identity,
             parallel=parallel,
         )
-    return wrapper
+    return decorator

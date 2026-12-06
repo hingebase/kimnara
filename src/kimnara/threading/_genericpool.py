@@ -154,7 +154,9 @@ def add_dll_directory() -> contextlib.AbstractContextManager[object]:
         data = pathlib.Path(sysconfig.get_path("data"))
         prefix = os.getenv("CONDA_PREFIX")
         if not prefix or not data.samefile(prefix):
-            return os.add_dll_directory(str(data / "Library/bin"))
+            library_bin = data / "Library/bin"
+            if library_bin.is_dir():
+                return os.add_dll_directory(str(library_bin))
     return contextlib.nullcontext()
 
 

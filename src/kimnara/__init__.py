@@ -24,6 +24,7 @@ __all__ = [
     "CacheWarning",
     "Error",
     "F",
+    "Module",
     "Mut",
     "Pad",
     "PerformanceWarning",
@@ -51,7 +52,7 @@ from . import ops as ops
 from . import threading as threading
 from . import typing as typing
 from ._ffi import ccall, cdecl, cycall, cydecl
-from ._functions import cfunc, func, gufunc, ufunc
+from ._functions import Module, cfunc, func, gufunc, ufunc
 from ._quantity import quantity
 from ._types import AVX, AVX512, SSE, A, Alignment, C, F, Pad
 from .align import array, asarray, empty, isaligned

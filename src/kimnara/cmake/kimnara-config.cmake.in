@@ -7,8 +7,13 @@ endif()
 
 find_package(
     Python
-    REQUIRED Interpreter Development.Module ${SKBUILD_SABI_COMPONENT}
+    REQUIRED Interpreter Development.Module ${SKBUILD_SABI_COMPONENT} NumPy
 )
+
+if(LINUX)
+    set(THREADS_PREFER_PTHREAD_FLAG TRUE)
+    find_package(Threads)
+endif()
 
 include("${CMAKE_CURRENT_LIST_DIR}/kimnara-targets.cmake")
 
@@ -32,3 +37,81 @@ if(WIN32)
         "${PACKAGE_PREFIX_DIR}/kimnara/logging/_spdlog.lib"
     )
 endif()
+
+function(kimnara_module TARGET SOURCE)
+    if(SKBUILD_SABI_COMPONENT)
+        message(
+            FATAL_ERROR
+            "Kimnara modules cannot be built under limited API"
+        )
+    endif()
+    if(LINUX AND NOT Threads_FOUND)
+        message(FATAL_ERROR "Kimnara modules require -pthread")
+    endif()
+
+    cmake_parse_arguments(PARSE_ARGV 2 ARG "" "PYTHONPATH;TARGET_CPU" "")
+
+    if(DEFINED ARG_PYTHONPATH)
+        # TODO: Use `execute_process(ENVIRONMENT)` once we require CMake 4.4
+        execute_process(
+            COMMAND
+                "${CMAKE_COMMAND}"
+                -E env
+                "PYTHONPATH=${ARG_PYTHONPATH}"
+                "${Python_EXECUTABLE}"
+                -m kimnara._configure
+                cmake
+                --source-dir "${CMAKE_CURRENT_SOURCE_DIR}"
+                --binary-dir "${CMAKE_CURRENT_BINARY_DIR}"
+                --target-cpu "${ARG_TARGET_CPU}"
+                "${TARGET}"
+                "${SOURCE}"
+            OUTPUT_VARIABLE SPEC
+            COMMAND_ERROR_IS_FATAL ANY
+        )
+    else()
+        execute_process(
+            COMMAND
+                "${Python_EXECUTABLE}"
+                -m kimnara._configure
+                cmake
+                --source-dir "${CMAKE_CURRENT_SOURCE_DIR}"
+                --binary-dir "${CMAKE_CURRENT_BINARY_DIR}"
+                --target-cpu "${ARG_TARGET_CPU}"
+                "${TARGET}"
+                "${SOURCE}"
+            OUTPUT_VARIABLE SPEC
+            COMMAND_ERROR_IS_FATAL ANY
+        )
+    endif()
+
+    string(JSON EXTENSION_NAME GET "${SPEC}" extension_name)
+    string(JSON SOURCES GET "${SPEC}" sources)
+    string(JSON EXTRA_OBJECTS GET "${SPEC}" extra_objects)
+    Python_add_library(
+        ${EXTENSION_NAME}
+        MODULE WITH_SOABI
+        ${SOURCES} ${EXTRA_OBJECTS}
+    )
+    set_source_files_properties(
+        ${EXTRA_OBJECTS}
+        PROPERTIES
+        EXTERNAL_OBJECT True
+        GENERATED True
+    )
+
+    string(JSON DEFINE_MACROS GET "${SPEC}" define_macros)
+    target_compile_definitions(${EXTENSION_NAME} PRIVATE ${DEFINE_MACROS})
+
+    target_link_libraries(${EXTENSION_NAME} PRIVATE Python::NumPy)
+    if(LINUX)
+        target_link_libraries(${EXTENSION_NAME} PRIVATE Threads::Threads)
+    endif()
+
+    if(APPLE)
+        target_link_options(${EXTENSION_NAME} PRIVATE "LINKER:-S")
+    endif()
+
+    string(JSON SOURCE_MODULE GET "${SPEC}" source_module)
+    install(TARGETS ${EXTENSION_NAME} DESTINATION ${SOURCE_MODULE})
+endfunction()
