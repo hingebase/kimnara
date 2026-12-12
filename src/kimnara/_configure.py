@@ -280,6 +280,7 @@ def _cull_exports(  # ruff: ignore[complex-structure, too-many-branches, too-man
             wrapper = get_function(fndesc.llvm_cfunc_wrapper_name)  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
             wrapper.name = entry.inner.symbol
             wrapper.storage_class = "dllexport"
+            mc.dll_exports.append(entry.inner.symbol)  # pyright: ignore[reportUnknownArgumentType, reportUnknownMemberType]
 
     wrapper_module = library.create_ir_module("wrapper")  # pyright: ignore[reportUnknownMemberType]
     mc._emit_python_wrapper(wrapper_module)  # pyright: ignore[reportPrivateUsage, reportUnknownMemberType]
