@@ -111,6 +111,13 @@ function(kimnara_module TARGET SOURCE)
     if(APPLE)
         target_link_options(${EXTENSION_NAME} PRIVATE "LINKER:-S")
     endif()
+    if(MSVC)
+        target_link_options(
+            ${EXTENSION_NAME}
+            PRIVATE
+            "/EXPORT:PyInit_${EXTENSION_NAME}"
+        )
+    endif()
 
     string(JSON SOURCE_MODULE GET "${SPEC}" source_module)
     install(TARGETS ${EXTENSION_NAME} DESTINATION ${SOURCE_MODULE})

@@ -185,8 +185,8 @@ def _cmake() -> Callable[[list[str]], str]:
     return CMakeSettingsDefine
 
 
-# We need to call this private method directly, so we rewrite it as a
-# module-level function instead of overriding it
+# Instead of overriding the private method, we rewrite it as a
+# module-level function so that we can call it directly
 def _cull_exports(  # ruff: ignore[complex-structure, too-many-branches, too-many-locals]
     mc: numba.pycc.compiler.ModuleCompiler,
     source: kn.Module,
@@ -250,9 +250,9 @@ def _cull_exports(  # ruff: ignore[complex-structure, too-many-branches, too-man
             cres.library,
         ).get_function
         llvm_func = get_function(fndesc.llvm_func_name)  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
+        llvm_func.linkage = "internal"
 
         if not entry.flags.no_cpython_wrapper:
-            llvm_func.linkage = "internal"
             wrapper = get_function(fndesc.llvm_cpython_wrapper_name)  # pyright: ignore[reportUnknownArgumentType, reportUnknownMemberType, reportUnknownVariableType]
             wrapper.name = mc._mangle_method_symbol(entry.inner.symbol)  # pyright: ignore[reportPrivateUsage, reportUnknownArgumentType, reportUnknownMemberType]
             wrapper.linkage = "external"
@@ -277,14 +277,14 @@ def _cull_exports(  # ruff: ignore[complex-structure, too-many-branches, too-man
                     ):
                         extra_environments[gvn] = env
         else:
-            llvm_func.name = entry.inner.symbol
-            mc.dll_exports.append(entry.inner.symbol)  # pyright: ignore[reportUnknownArgumentType, reportUnknownMemberType]
+            wrapper = get_function(fndesc.llvm_cfunc_wrapper_name)  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
+            wrapper.name = entry.inner.symbol
+            wrapper.storage_class = "dllexport"
 
-    if not all(entry.flags.no_cpython_wrapper for entry in export_entries):
-        wrapper_module = library.create_ir_module("wrapper")  # pyright: ignore[reportUnknownMemberType]
-        mc._emit_python_wrapper(wrapper_module)  # pyright: ignore[reportPrivateUsage, reportUnknownMemberType]
-        library.add_ir_module(wrapper_module)  # pyright: ignore[reportUnknownMemberType]
+    wrapper_module = library.create_ir_module("wrapper")  # pyright: ignore[reportUnknownMemberType]
+    mc._emit_python_wrapper(wrapper_module)  # pyright: ignore[reportPrivateUsage, reportUnknownMemberType]
     # ruff: enable[private-member-access]
+    library.add_ir_module(wrapper_module)  # pyright: ignore[reportUnknownMemberType]
 
     library.finalize()
     for fn in library.get_defined_functions():  # pyright: ignore[reportUnknownVariableType]
