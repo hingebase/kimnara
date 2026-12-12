@@ -45,7 +45,7 @@ import numpy as np
 import pint.registry_helpers
 import pydantic
 import pydantic_core
-from numba.core import codegen  # pyright: ignore[reportMissingTypeStubs]
+from numba.core import codegen, compiler  # pyright: ignore[reportMissingTypeStubs]
 from numba.core.dispatcher import Dispatcher  # pyright: ignore[reportMissingTypeStubs]
 from numba.np.ufunc import ufuncbuilder  # pyright: ignore[reportMissingTypeStubs]
 from optype.typing import AnyComplex
@@ -351,9 +351,20 @@ def can_cache(
     wrapped: Callable[..., Any],
     *,
     cache: bool | None = None,
+    pipeline_class: type[compiler.CompilerBase] | None = None,
 ) -> bool:
     if cache is False:
         return False
+    if pipeline_class:
+        for cls in pipeline_class.__mro__:
+            if cls.__module__.startswith("numba.openmp"):
+                if cache:
+                    warnings.warn(
+                        "Cannot cache functions that use PyOMP directly",
+                        kn.CacheWarning,
+                        stacklevel=4,
+                    )
+                return False
     filename = inspect.getfile(wrapped)
     if wrapped.__closure__:
         if not cache:

@@ -111,7 +111,11 @@ class NumbaCFunc(_CFunc, _common.Dispatchable):
         decorator = numba.njit(  # pyright: ignore[reportCallIssue, reportUnknownMemberType, reportUnknownVariableType]
             [sig],
             boundscheck=boundscheck,
-            cache=_common.can_cache(wrapped, cache=cache),
+            cache=_common.can_cache(
+                wrapped,
+                cache=cache,
+                pipeline_class=pipeline_class,
+            ),
             error_model="numpy",
             fastmath=fastmath,  # pyright: ignore[reportArgumentType]
             forceinline=forceinline,

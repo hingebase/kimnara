@@ -96,7 +96,11 @@ class NumbaFunc[T](_Func[T], _common.Dispatchable):
         decorator = numba.njit(  # pyright: ignore[reportCallIssue, reportUnknownMemberType, reportUnknownVariableType]
             [restype(*argtypes)],
             boundscheck=boundscheck,
-            cache=_common.can_cache(wrapped, cache=cache),
+            cache=_common.can_cache(
+                wrapped,
+                cache=cache,
+                pipeline_class=pipeline_class,
+            ),
             error_model=error_model,
             fastmath=fastmath,  # pyright: ignore[reportArgumentType]
             forceinline=forceinline,
