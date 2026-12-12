@@ -77,8 +77,8 @@ py314np25nb067 = ["py314", "np25", "nb067"]
 py315np25 = ["py315", "np25", "nb"]
 
 [feature]
-py312 = { dependencies = { python-gil = "3.12.*" } }
-py313 = { dependencies = { python-gil = "3.13.*" } }
+py312 = { dependencies = { test-package-cmake = { path = "packages/test-package-cmake" } } }
+py313 = { dependencies = { test-package-cmake = { path = "packages/test-package-cmake-py313" } } }
 np22 = { dependencies = { numpy = "==2.2.6" } }
 np23 = { dependencies = { numpy = "==2.3.5" } }
 nb061 = { dependencies = { numba = "==0.61.2" } }
@@ -86,11 +86,11 @@ nb062 = { dependencies = { numba = "==0.62.1" } }
 
 [feature.py314]
 platforms = ["linux-64", "linux-aarch64", "osx-arm64-macos-11-0", "win-64"]
-dependencies = { python-gil = "3.14.*" }
+dependencies = { test-package-cmake = { path = "packages/test-package-cmake-py314" } }
 
 [feature.py315]
 platforms = ["linux-64", "linux-aarch64", "osx-arm64-macos-11-0", "win-64"]
-dependencies = { python-gil = "3.15.*" }
+dependencies = { test-package-cmake = { path = "packages/test-package-cmake-py315" } }
 
 [feature.np24]
 platforms = ["linux-64", "linux-aarch64", "osx-arm64-macos-11-0", "win-64"]

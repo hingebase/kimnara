@@ -20,8 +20,6 @@ build:
       - uv pip install --no-deps --no-build-isolation -vv --system .
     env:
       CI: ${{ env.get("CI", default="") }}
-  python:
-    version_independent: true
 
 requirements:
   build:
@@ -36,7 +34,7 @@ requirements:
       then: x86_64-microarch-level ==${{ microarch_level }}
   host:
     - kimnara
-    - python-abi3 ${{ python }}.*
+    - python ${{ python }}.*
     - scikit-build-core >=0.11.3
     - uv >=0.10.2
   run:
