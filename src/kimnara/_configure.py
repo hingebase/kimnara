@@ -78,6 +78,7 @@ class _Main:
         source_module, extension_name = self.target.rsplit(".", 1)
         _validate(extension_name)
         source_module = "/".join(map(_validate, source_module.split(".")))
+        libraries, library_dirs, rpath = _pyomp_libraries(source_module)
 
         if not (self.target_cpu or "AMD64" != platform.machine() != "x86_64"):
             if os.getenv("CONDA_BUILD"):
@@ -112,8 +113,11 @@ class _Main:
         obj = {
             "extension_name": extension_name,
             "source_module": source_module,
+            "install_rpath": rpath,
             "define_macros": encoding(define_macros),
             "extra_objects": encoding([self._relpath(extra_object)]),
+            "libraries": encoding(libraries),
+            "library_dirs": encoding(library_dirs),
             "sources": encoding(list(map(self._relpath, sources))),
         }
         json.dump(obj, sys.stdout, ensure_ascii=False, separators=(",", ":"))
@@ -299,6 +303,27 @@ def _cull_exports(  # ruff: ignore[complex-structure, too-many-branches, too-man
 
 def _final_module(library: codegen.CPUCodeLibrary) -> ModuleRef:
     return library._final_module  # pyright: ignore[reportPrivateUsage, reportUnknownMemberType, reportUnknownVariableType]  # ruff: ignore[private-member-access]
+
+
+def _pyomp_libraries(source_module: str) -> tuple[list[str], list[str], str]:
+    rpath = ""
+    match sys.platform:
+        case "darwin":
+            filename = "libomp.dylib"
+            origin = "@loader_path"
+        case "linux":
+            filename = "libomp.so"
+            origin = "$ORIGIN"
+        case _:
+            return [], [], rpath
+    for p in numba.__path__:
+        library_dir = pathlib.Path(p, "openmp", "libs", "openmp", "lib")
+        if (library_dir / filename).is_file():
+            if not os.getenv("CONDA_BUILD"):
+                n = source_module.count("/") + 1
+                rpath = origin + n * "/.." + "/numba/openmp/libs/openmp/lib"
+            return ["omp"], [str(library_dir)], rpath
+    return [], [], rpath
 
 
 def _validate(name: str) -> str:

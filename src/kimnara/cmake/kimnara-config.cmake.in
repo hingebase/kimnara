@@ -103,7 +103,11 @@ function(kimnara_module TARGET SOURCE)
     string(JSON DEFINE_MACROS GET "${SPEC}" define_macros)
     target_compile_definitions(${EXTENSION_NAME} PRIVATE ${DEFINE_MACROS})
 
-    target_link_libraries(${EXTENSION_NAME} PRIVATE Python::NumPy)
+    string(JSON LIBRARY_DIRS GET "${SPEC}" library_dirs)
+    target_link_directories(${EXTENSION_NAME} PRIVATE ${LIBRARY_DIRS})
+
+    string(JSON LIBRARIES GET "${SPEC}" libraries)
+    target_link_libraries(${EXTENSION_NAME} PRIVATE ${LIBRARIES} Python::NumPy)
     if(LINUX)
         target_link_libraries(${EXTENSION_NAME} PRIVATE Threads::Threads)
     endif()
@@ -116,6 +120,14 @@ function(kimnara_module TARGET SOURCE)
             ${EXTENSION_NAME}
             PRIVATE
             "/EXPORT:PyInit_${EXTENSION_NAME}"
+        )
+    endif()
+
+    string(JSON INSTALL_RPATH GET "${SPEC}" install_rpath)
+    if(INSTALL_RPATH)
+        set_target_properties(
+            ${EXTENSION_NAME}
+            PROPERTIES INSTALL_RPATH ${INSTALL_RPATH}
         )
     endif()
 

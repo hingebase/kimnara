@@ -26,6 +26,8 @@ __all__ = [
     "invsqrt",
     "lstsq_ctypes",
     "lstsq_numba",
+    "parallel_sleep",
+    "pyomp_num_threads",
     "qsort",
     "test_logging_capi",
     "with_gil",
@@ -46,4 +48,10 @@ from ._test import (
     test_logging_capi,
 )
 from ._test_module import __file__ as dll
-from ._test_module import invsqrt, with_gil, without_gil
+from ._test_module import (
+    invsqrt,
+    parallel_sleep,
+    pyomp_num_threads,
+    with_gil,
+    without_gil,
+)

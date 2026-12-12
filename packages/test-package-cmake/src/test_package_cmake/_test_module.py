@@ -12,12 +12,23 @@
 # implied. See the License for the specific language governing
 # permissions and limitations under the License.
 
-__all__ = ["invsqrt", "with_gil", "without_gil"]
+__all__ = [
+    "invsqrt",
+    "parallel_sleep",
+    "pyomp_num_threads",
+    "with_gil",
+    "without_gil",
+]
 
+import contextlib
+import platform
 import sys
+from collections.abc import Callable
+from typing import LiteralString, no_type_check
 
 import numpy as np
 import optype.numpy as onp
+from numba.core import compiler  # pyright: ignore[reportMissingTypeStubs]
 
 import kimnara as kn
 
@@ -36,6 +47,49 @@ else:
 def invsqrt(x: onp.Array1D[kn.Mut[np.float32]]) -> None:
     for i in range(len(x)):
         x[i] = np.reciprocal(np.sqrt(x[i]))
+
+
+@no_type_check
+def _pyomp_available() -> tuple[
+    type[compiler.CompilerBase],
+    Callable[[], np.intc],
+    Callable[[LiteralString], contextlib.AbstractContextManager[None, None]],
+] | None:
+    if (
+        sys.version_info >= (3, 15)
+        or (sys.platform, platform.machine()) not in {
+            ("darwin", "arm64"),
+            ("linux", "x86_64"),
+            ("linux", "aarch64"),
+        }
+    ):
+        return None
+    from numba.openmp import compiler, omp_get_max_threads, openmp_context  # pyright: ignore[reportMissingImports]  # ruff: ignore[import-outside-top-level]
+    return compiler.CustomCompiler, omp_get_max_threads, openmp_context
+
+
+match _pyomp_available():
+    case None:
+        @_module.func
+        def parallel_sleep() -> None:
+            pass
+
+        @_module.func
+        def pyomp_num_threads() -> np.intc:
+            return np.intc(1)
+    case CustomCompiler, omp_get_max_threads, openmp:
+        @kn.cdecl
+        def sleep(seconds: np.uintc) -> np.uintc: ...
+
+        @_module.func(pipeline_class=CustomCompiler)
+        def parallel_sleep() -> None:
+            with openmp("parallel for num_threads(2)"):
+                for _ in range(2):
+                    sleep(1)
+
+        @_module.func
+        def pyomp_num_threads() -> np.intc:
+            return omp_get_max_threads()
 
 
 @kn.cdecl(lib=_lib, function_name=_function_name)

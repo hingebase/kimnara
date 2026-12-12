@@ -17,10 +17,14 @@
 import ctypes
 import math
 import platform
+import time
 
 import numpy as np
 import pytest
 import test_package_cmake
+
+_PYOMP_NUM_THREADS = test_package_cmake.pyomp_num_threads()
+assert isinstance(_PYOMP_NUM_THREADS, int)
 
 
 def test_cfunc() -> None:
@@ -41,11 +45,24 @@ def test_gil() -> None:
 
 
 @pytest.mark.skipif(
+    _PYOMP_NUM_THREADS == 1,
+    reason="Unsupported platform, Python version or single-threaded CPU",
+)
+def test_pyomp() -> None:
+    """`kn.Module` should support PyOMP."""
+    tic = time.monotonic()
+    test_package_cmake.parallel_sleep()
+    toc = time.monotonic()
+    eps = toc - math.nextafter(toc, -math.inf)
+    assert 1-eps < toc-tic < 2-eps  # ruff: ignore[missing-whitespace-around-arithmetic-operator]
+
+
+@pytest.mark.skipif(
     "AMD64" != platform.machine() != "x86_64",
     reason="This test hasn't been implemented on non-x86 platforms",
 )
 def test_target_cpu() -> None:
-    """`TARGET_CPU` is respected in module compilation."""
+    """`TARGET_CPU` should be respected in module compilation."""
     import test_package_cmake.test_module  # ruff: ignore[import-outside-top-level]
     a = np.zeros(4, np.float32)  # SSE alignment is the default
     a[0] = 1
