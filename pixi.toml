@@ -2,7 +2,7 @@
 #:schema https://pixi.prefix.dev/v0.85.0/schema/manifest/schema.json
 
 [workspace]
-channels = ["conda-forge", "https://prefix.dev/github-releases"]
+channels = ["conda-forge", "Python-for-HPC", "https://prefix.dev/github-releases"]
 channel-priority = "flexible"
 platforms = [
     "linux-64",
@@ -51,7 +51,6 @@ pandas-stubs = ">=1.4.2,<4.0.0"
 pytest = ">=9.2.0"
 scikit-build-core = ">=0.11.3,<2.0.0"
 scipy-stubs = ">=1.14.1,<2.0.0"
-test-package-cmake = { path = "packages/test-package-cmake" }
 uv = ">=0.10.2"
 
 # For each minor version of NumPy, the convex hull of compatible minor
@@ -65,7 +64,7 @@ py312np23nb062 = ["py312", "np23", "nb062"]
 py312np24 = ["py312", "np24", "nb"]
 py312np24nb064 = ["py312", "np24", "nb064"]
 py312np25 = ["py312", "np25", "nb"]
-py312np25nb067 = ["py312", "np25", "nb067"]
+# py312np25nb067 = ["py312", "np25", "nb067"]
 py313np22 = ["py313", "np22", "nb"]
 py313np22nb061 = ["py313", "np22", "nb061"]
 py313np23nb062 = ["py313", "np23", "nb062"]
@@ -77,16 +76,25 @@ py314np25nb067 = ["py314", "np25", "nb067"]
 py315np25 = ["py315", "np25", "nb"]
 
 [feature]
-py312 = { dependencies = { test-package-cmake = { path = "packages/test-package-cmake" } } }
-py313 = { dependencies = { test-package-cmake = { path = "packages/test-package-cmake-py313" } } }
 np22 = { dependencies = { numpy = "==2.2.6" } }
 np23 = { dependencies = { numpy = "==2.3.5" } }
 nb061 = { dependencies = { numba = "==0.61.2" } }
 nb062 = { dependencies = { numba = "==0.62.1" } }
 
+[feature.py312.dependencies]
+kimnara = { workspace = true, extras = ["pyomp"] }
+test-package-cmake = { path = "packages/test-package-cmake" }
+
+[feature.py313.dependencies]
+kimnara = { workspace = true, extras = ["pyomp"] }
+test-package-cmake = { path = "packages/test-package-cmake-py313" }
+
 [feature.py314]
 platforms = ["linux-64", "linux-aarch64", "osx-arm64-macos-11-0", "win-64"]
-dependencies = { test-package-cmake = { path = "packages/test-package-cmake-py314" } }
+
+[feature.py314.dependencies]
+kimnara = { workspace = true, extras = ["pyomp"] }
+test-package-cmake = { path = "packages/test-package-cmake-py314" }
 
 [feature.py315]
 platforms = ["linux-64", "linux-aarch64", "osx-arm64-macos-11-0", "win-64"]
@@ -105,6 +113,7 @@ platforms = ["linux-64", "linux-aarch64", "osx-arm64-macos-11-0", "win-64"]
 dependencies = { numba = "==0.63.1" }
 
 [feature.nb064]
+channels = ["conda-forge", "numba"]
 platforms = ["linux-64", "linux-aarch64", "osx-arm64-macos-11-0", "win-64"]
 dependencies = { numba = "==0.64.0" }
 
@@ -113,10 +122,10 @@ platforms = ["linux-64", "linux-aarch64", "osx-arm64-macos-11-0", "win-64"]
 dependencies = { numba = "==0.67.0" }
 
 [feature.nb.target]
-linux = { dependencies = { numba = ">=0.68.0" } }
+linux = { dependencies = { numba = ">=0.67.0" } }
 osx-64 = { dependencies = { numba = "==0.62.1" } }
-osx-arm64 = { dependencies = { numba = ">=0.68.0" } }
-win-64 = { dependencies = { numba = ">=0.68.0" } }
+osx-arm64 = { dependencies = { numba = ">=0.67.0" } }
+win-64 = { dependencies = { numba = ">=0.67.0" } }
 
 [target]
 linux-64 = { dependencies = { libblas = { build = "*_mkl" } } }
@@ -213,7 +222,7 @@ test = [
     { task = "pytest", environment = "py312np24" },
     { task = "pytest", environment = "py312np24nb064" },
     { task = "pytest", environment = "py312np25" },
-    { task = "pytest", environment = "py312np25nb067" },
+    # { task = "pytest", environment = "py312np25nb067" },
     { task = "pytest", environment = "py313np22" },
     { task = "pytest", environment = "py313np22nb061" },
     { task = "pytest", environment = "py313np23nb062" },

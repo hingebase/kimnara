@@ -33,7 +33,9 @@ requirements:
     - if: microarch_level | int
       then: x86_64-microarch-level ==${{ microarch_level }}
   host:
-    - kimnara
+    - if: match(python, ">=3.15.0")
+      then: kimnara
+      else: kimnara [extras=[pyomp]]
     - python ${{ python }}.*
     - scikit-build-core >=0.11.3
     - uv >=0.10.2

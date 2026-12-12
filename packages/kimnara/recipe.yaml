@@ -72,6 +72,10 @@ requirements:
     - spydlog >=1.0.1,<2.0.0
     - tbb <2024.0.0
     - typing-extensions >=4.16.0,<5.0.0
+  extras:
+    pyomp:
+      - if: osx and arm64 or linux and (x86_64 or aarch64)
+        then: pyomp >=0.4.0,<2.0.0
   run_exports:
     - ${{ pin_subpackage(name, upper_bound="x.x.x") }}
 

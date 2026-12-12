@@ -66,6 +66,9 @@ nonfree = [
     "tbb >=2021.6.0,<=2021.10.0; sys_platform == 'darwin' and platform_machine == 'x86_64'",
     "tbb >=2022.2.0,<2024.0.0; sys_platform == 'linux' and platform_machine == 'x86_64' or sys_platform == 'win32' and platform_machine == 'AMD64'",
 ]
+pyomp = [
+    "pyomp >=0.4.0,<2.0.0; sys_platform == 'darwin' and platform_machine == 'arm64' or sys_platform == 'linux' and (platform_machine == 'x86_64' or platform_machine == 'aarch64')",
+]
 
 [dependency-groups]
 dev = [
