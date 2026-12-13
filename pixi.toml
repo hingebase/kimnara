@@ -64,7 +64,7 @@ py312np23nb062 = ["py312", "np23", "nb062"]
 py312np24 = ["py312", "np24", "nb"]
 py312np24nb064 = ["py312", "np24", "nb064"]
 py312np25 = ["py312", "np25", "nb"]
-# py312np25nb067 = ["py312", "np25", "nb067"]
+py312np25nb067 = ["py312", "np25", "nb067"]
 py313np22 = ["py313", "np22", "nb"]
 py313np22nb061 = ["py313", "np22", "nb061"]
 py313np23nb062 = ["py313", "np23", "nb062"]
@@ -222,7 +222,6 @@ test = [
     { task = "pytest", environment = "py312np24" },
     { task = "pytest", environment = "py312np24nb064" },
     { task = "pytest", environment = "py312np25" },
-    # { task = "pytest", environment = "py312np25nb067" },
     { task = "pytest", environment = "py313np22" },
     { task = "pytest", environment = "py313np22nb061" },
     { task = "pytest", environment = "py313np23nb062" },
@@ -243,4 +242,26 @@ test = [
     { task = "pytest", environment = "py313np22" },
     { task = "pytest", environment = "py313np22nb061" },
     { task = "pytest", environment = "py313np23nb062" },
+]
+
+[feature.tests.target.win-64.tasks]
+test = [
+    { task = "configure", environment = "clangd" },
+    { task = "pytest", environment = "default" },
+    { task = "pytest", environment = "py312np22" },
+    { task = "pytest", environment = "py312np23" },
+    { task = "pytest", environment = "py312np23nb062" },
+    { task = "pytest", environment = "py312np24" },
+    { task = "pytest", environment = "py312np24nb064" },
+    { task = "pytest", environment = "py312np25" },
+    { task = "pytest", environment = "py312np25nb067" },
+    { task = "pytest", environment = "py313np22" },
+    { task = "pytest", environment = "py313np22nb061" },
+    { task = "pytest", environment = "py313np23nb062" },
+    { task = "pytest", environment = "py314np23" },
+    { task = "pytest", environment = "py314np23nb063" },
+    { task = "pytest", environment = "py314np24" },
+    { task = "pytest", environment = "py314np24nb064" },
+    { task = "pytest", environment = "py314np25nb067" },
+    { task = "pytest", environment = "py315np25" },
 ]
