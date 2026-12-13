@@ -112,7 +112,7 @@ class Module:
         pipeline_class: type[compiler.CompilerBase] | None = None,
     ) -> Callable[[Callable[..., object]], _cfunc.NumbaCFunc]: ...
 
-    def cfunc(  # ruff: ignore[too-many-arguments]
+    def cfunc(  # ruff: ignore[too-many-parameters]
         self,
         wrapped: Callable[..., Any] | None = None,
         /,
@@ -193,7 +193,7 @@ class Module:
         pipeline_class: type[compiler.CompilerBase] | None = ...,
     ) -> _NumbaFuncDecorator: ...
 
-    def func(  # ruff: ignore[too-many-arguments]
+    def func(  # ruff: ignore[too-many-parameters]
         self,
         wrapped: Callable[..., Any] | None = None,
         /,

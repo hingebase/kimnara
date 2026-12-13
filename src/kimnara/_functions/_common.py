@@ -385,7 +385,7 @@ def can_cache(
     return True
 
 
-# ruff: disable[builtin-argument-shadowing]
+# ruff: disable[builtin-parameter-shadowing]
 def _init_error_details(
     sig: inspect.Signature,
     type: str,
@@ -409,7 +409,7 @@ def _init_error_details(
         "loc": loc,
         "input": input,
     }
-# ruff: enable[builtin-argument-shadowing]
+# ruff: enable[builtin-parameter-shadowing]
 
 
 def _with_parameter_names(

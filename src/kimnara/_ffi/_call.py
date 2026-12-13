@@ -85,7 +85,7 @@ def c(
         positional.append("lib")
     if function_name:
         positional.append("function_name")
-    return eval(f"lambda {','.join(positional)}: f({names})", {"f": intrinsic})  # ruff: ignore[suspicious-eval-usage]
+    return eval(f"lambda {','.join(positional)}: f({names})", {"f": intrinsic})  # ruff: ignore[eval]
 
 
 def call(
@@ -141,7 +141,7 @@ def cython(
     positional = [names, "module"] if names else ["module"]
     if function_name:
         positional.append("function_name")
-    return eval(f"lambda {','.join(positional)}: f({names})", {"f": intrinsic})  # ruff: ignore[suspicious-eval-usage]
+    return eval(f"lambda {','.join(positional)}: f({names})", {"f": intrinsic})  # ruff: ignore[eval]
 
 
 def locate() -> executing.executing.Executing:
@@ -239,7 +239,7 @@ def _restype_ctypes(
             )
         else:
             code = compile(expr, op.source.filename, "eval")
-        ann = eval(code, op.frame.f_globals)  # ruff: ignore[suspicious-eval-usage]
+        ann = eval(code, op.frame.f_globals)  # ruff: ignore[eval]
         ctx = _spec.TypingContext(
             align=kn.A,
             allow_pointer=True,
@@ -299,7 +299,7 @@ def _(
     else:
         code = compile(expr, filename, "eval")
     func = cast("FunctionType", func_id.func)  # pyright: ignore[reportAttributeAccessIssue]
-    ann = eval(code, func.__globals__)  # ruff: ignore[suspicious-eval-usage]
+    ann = eval(code, func.__globals__)  # ruff: ignore[eval]
     ctx = _spec.TypingContext(
         align=kn.A,
         allow_pointer=True,

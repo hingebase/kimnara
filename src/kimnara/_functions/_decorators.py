@@ -180,7 +180,7 @@ def cfunc(
 ) -> Callable[[Callable[..., object]], _cfunc.NumbaCFunc]: ...
 
 
-def cfunc(  # ruff: ignore[too-many-arguments]
+def cfunc(  # ruff: ignore[too-many-parameters]
     wrapped: Callable[..., Any] | None = None,
     /,
     *,
@@ -258,7 +258,7 @@ def func(
 ) -> _NumbaFuncDecorator: ...
 
 
-def func(  # ruff: ignore[too-many-arguments]
+def func(  # ruff: ignore[too-many-parameters]
     wrapped: Callable[..., Any] | None = None,
     /,
     *,
@@ -340,7 +340,7 @@ def gufunc(
 ) -> Callable[[Callable[..., None]], _gufunc.NumbaParallelGUFunc]: ...
 
 
-def gufunc(  # ruff: ignore[too-many-arguments]
+def gufunc(  # ruff: ignore[too-many-parameters]
     signature: str,
     *,
     align: _GUFuncAlignment = "A",
@@ -447,7 +447,7 @@ def ufunc(
 ) -> _NumbaParallelUFuncDecorator: ...
 
 
-def ufunc(  # ruff: ignore[too-many-arguments]
+def ufunc(  # ruff: ignore[too-many-parameters]
     wrapped: Callable[..., Any] | None = None,
     /,
     *,

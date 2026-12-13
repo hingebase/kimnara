@@ -77,7 +77,7 @@ dev = [
     "basedpyright >=1.40.2",
     "clangd >=22.1.1",
     "clangd-tidy >=1.1.1",
-    "hypothesis >=6.170.24",
+    "hypothesis >=6.173.2",
     "nodejs-wheel-binaries <=20.18.0; sys_platform == 'darwin' and platform_release < '20'",
     "nodejs-wheel-binaries <=22.20.0; sys_platform == 'darwin' and platform_release < '22'",
     "pandas-stubs >=1.4.2,<4.0.0",
@@ -85,12 +85,12 @@ dev = [
     "pyproj <=3.6.1; sys_platform == 'darwin' and platform_machine == 'arm64' and platform_release < '23' and python_version < '3.13'",
     "pyproj <=3.7.0; sys_platform == 'darwin' and platform_machine == 'x86_64' and platform_release < '22' and python_version < '3.14'",
     "pytest >=9.2.0",
-    "ruff >=0.17.6",
+    "ruff >=0.17.7",
     "ryl >=0.30.0; sys_platform != 'darwin' or platform_machine != 'x86_64'",
     "scikit-build-core >=0.11.3,<2.0.0",
     "scipy-stubs >=1.14.1,<2.0.0",
     "test-package-cmake",
-    "tombi >=1.11.3",
+    "tombi >=1.12.0",
 ]
 wheel = [
     "abi3audit",
@@ -177,6 +177,7 @@ cache-keys = [
     { file = "CMakeLists.txt" },
     { file = "src/**/CMakeLists.txt" },
 ]
+preview-features = ["pypi-attestations"]
 required-environments = [
     "sys_platform == 'darwin' and platform_machine == 'arm64'",
     "sys_platform == 'darwin' and platform_machine == 'x86_64'",
@@ -184,6 +185,7 @@ required-environments = [
     "sys_platform == 'linux' and platform_machine == 'x86_64'",
     "sys_platform == 'win32' and platform_machine == 'AMD64'",
 ]
+required-version = ">=0.13.14"
 
 [tool.uv.sources]
 test-package-cmake = { workspace = true }

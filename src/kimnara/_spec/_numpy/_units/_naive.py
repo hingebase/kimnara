@@ -110,7 +110,7 @@ class NaiveDequantifier(_units.BaseDequantifier[SCT]):
         raise pydantic_core.PydanticCustomError(error_type, message)
 
     @_dequantify.register
-    def _(self, value: bool | np.bool_) -> SCT:  # ruff: ignore[boolean-type-hint-positional-argument]
+    def _(self, value: bool | np.bool_) -> SCT:  # ruff: ignore[boolean-annotated-positional-parameter]
         return self.dtype(value)
 
     @_dequantify.register(op.JustInt)
