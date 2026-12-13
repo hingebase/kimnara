@@ -286,6 +286,9 @@ def _cull_exports(  # ruff: ignore[complex-structure, too-many-branches, too-man
             wrapper.storage_class = "dllexport"
             mc.dll_exports.append(entry.inner.symbol)  # pyright: ignore[reportUnknownArgumentType, reportUnknownMemberType]
 
+        if cres.library is not library:
+            library.add_linking_library(cres.library)  # pyright: ignore[reportUnknownMemberType]
+
     wrapper_module = library.create_ir_module("wrapper")  # pyright: ignore[reportUnknownMemberType]
     mc._emit_python_wrapper(wrapper_module)  # pyright: ignore[reportPrivateUsage, reportUnknownMemberType]
     # ruff: enable[private-member-access]
