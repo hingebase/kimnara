@@ -45,6 +45,11 @@ class NumPyVectorize(np.vectorize, abc.ABC):
         __module__: Literal["numpy"] = "numpy"
 
     @classmethod
+    @abc.abstractmethod
+    def backend_pypi_extra(cls) -> str:
+        raise NotImplementedError
+
+    @classmethod
     def backend_site_package_available(cls) -> bool:
         name = cls.backend_site_package_name()
         try:
@@ -70,7 +75,8 @@ class NumPyVectorize(np.vectorize, abc.ABC):
             or pathlib.Path(sys.prefix, "conda-meta").is_dir()
             or cls.backend_site_package_available()
         ):
-            message = "Install kimnara[nonfree] to enable threading"
+            extra = cls.backend_pypi_extra()
+            message = f"Install kimnara[{extra}] to enable threading"
         raise kn.threading.BackendUnavailableError(message) from cause
 
     @abc.abstractmethod

@@ -1,6 +1,8 @@
 [build-system]
 requires = [
+    "cmeel-libomp >=21.1.8; sys_platform == 'darwin' and platform_machine == 'arm64' or sys_platform == 'linux' and (platform_machine == 'x86_64' or platform_machine == 'aarch64')",
     "nanobind >=2.12.0,<3.0.0",  # https://github.com/wjakob/nanobind/pull/1287
+    "pyomp >=0.4.0,<2.0.0; sys_platform == 'darwin' and platform_machine == 'arm64' or sys_platform == 'linux' and (platform_machine == 'x86_64' or platform_machine == 'aarch64')",
     "scikit-build-core >=0.11.3,<2.0.0",
 
     # Only the PyPI wheels contain proprietary dependencies.
@@ -8,7 +10,7 @@ requires = [
     # and the proprietary dependencies are ignored. See
     # https://docs.astral.sh/uv/reference/cli/#uv-pip-install--no-build-isolation
     "intel-openmp ==2023.2.0; sys_platform == 'darwin' and platform_machine == 'x86_64'",
-    "intel-openmp ==2024.1.0; sys_platform == 'linux' and platform_machine == 'x86_64' or sys_platform == 'win32' and platform_machine == 'AMD64'",
+    "intel-openmp ==2024.1.0; sys_platform == 'win32' and platform_machine == 'AMD64'",
     "tbb-devel ==2021.9.0; sys_platform == 'darwin' and platform_machine == 'x86_64'",
     "tbb-devel ==2022.2.0; sys_platform == 'linux' and platform_machine == 'x86_64' or sys_platform == 'win32' and platform_machine == 'AMD64'",
 ]
@@ -62,7 +64,7 @@ dependencies = [
 
 [project.optional-dependencies]
 nonfree = [
-    "intel-openmp >=2023.2.0; platform_machine == 'AMD64' or platform_machine == 'x86_64'",
+    "intel-openmp >=2023.2.0; sys_platform == 'darwin' and platform_machine == 'x86_64' or sys_platform == 'win32' and platform_machine == 'AMD64'",
     "tbb >=2021.6.0,<=2021.10.0; sys_platform == 'darwin' and platform_machine == 'x86_64'",
     "tbb >=2022.2.0,<2024.0.0; sys_platform == 'linux' and platform_machine == 'x86_64' or sys_platform == 'win32' and platform_machine == 'AMD64'",
 ]

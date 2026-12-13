@@ -24,6 +24,11 @@ from . import _genericpool, register_custom_backend
 class TBBNumPyVectorize(_genericpool.NumPyVectorize):
     @classmethod
     @override
+    def backend_pypi_extra(cls) -> str:
+        return "nonfree"
+
+    @classmethod
+    @override
     def backend_site_package_name(cls) -> str:
         return "tbb"
 

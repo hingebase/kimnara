@@ -45,7 +45,7 @@ def main() -> None:
             "repair",
             "-z", str(zlib.Z_BEST_COMPRESSION),
             "-w", "dist",
-            "--exclude", "libiomp5.so",
+            "--exclude", "libomp.so",
             "--exclude", "libtbb.so.12",
             *map(str, wheels),
         ]

@@ -14,6 +14,8 @@
 
 __all__ = ["OpenMPNumPyVectorize", "openmp_available"]
 
+import platform
+import sys
 from collections.abc import Callable
 from typing import override
 
@@ -23,8 +25,21 @@ from . import _genericpool, register_custom_backend
 class OpenMPNumPyVectorize(_genericpool.NumPyVectorize):
     @classmethod
     @override
+    def backend_pypi_extra(cls) -> str:
+        match sys.platform, platform.machine():
+            case ("win32", "AMD64") | ("darwin", "x86_64"):
+                return "nonfree"
+            case _:
+                return "pyomp"
+
+    @classmethod
+    @override
     def backend_site_package_name(cls) -> str:
-        return "intel-openmp"
+        match sys.platform, platform.machine():
+            case ("win32", "AMD64") | ("darwin", "x86_64"):
+                return "intel-openmp"
+            case _:
+                return "pyomp"
 
     @override
     def np_vectorize_impl(self, func: Callable[[int], None], n: int) -> None:
