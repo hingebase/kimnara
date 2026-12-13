@@ -10,6 +10,7 @@ target_link_libraries(_tbb PRIVATE TBB::tbb)
 
 if(
     NOT DEFINED ENV{CONDA_BUILD}
+    AND NOT "$ENV{PIXI_ENVIRONMENT_NAME}" STREQUAL "clangd"
     AND (APPLE AND CMAKE_SYSTEM_PROCESSOR STREQUAL "arm64" OR LINUX)
 )
     execute_process(
@@ -45,6 +46,7 @@ else()
             target_include_directories(
                 _openmp
                 PRIVATE
+                "${PYTHON_SYS_PREFIX}/Library/include"
                 "${PYTHON_SYS_PREFIX}/opt/compiler/include"
             )
             target_link_directories(
