@@ -133,4 +133,6 @@ function(kimnara_module TARGET SOURCE)
 
     string(JSON SOURCE_MODULE GET "${SPEC}" source_module)
     install(TARGETS ${EXTENSION_NAME} DESTINATION ${SOURCE_MODULE})
+
+    add_library(${TARGET} ALIAS ${EXTENSION_NAME})
 endfunction()
