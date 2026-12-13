@@ -38,7 +38,7 @@ requirements:
       else: kimnara [extras=[pyomp]]
     - python ${{ python }}.*
     - scikit-build-core >=0.11.3
-    - uv >=0.10.2
+    - uv >=0.13.14
   run:
     - kimnara
     - python
