@@ -12,6 +12,7 @@
 # implied. See the License for the specific language governing
 # permissions and limitations under the License.
 
-__all__ = ["cfunc", "func", "gufunc", "ufunc"]
+__all__ = ["Module", "cfunc", "func", "gufunc", "ufunc"]
 
 from ._decorators import cfunc, func, gufunc, ufunc
+from ._modules import Module

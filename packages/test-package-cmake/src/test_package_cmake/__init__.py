@@ -16,16 +16,22 @@
 
 __all__ = [
     "call_cfunc_in_numba",
+    "dll",
     "erf",
     "erf_cydecl",
     "erf_libm_numba",
     "erf_scipy_ctypes",
     "erf_scipy_numba",
     "hello",
+    "invsqrt",
     "lstsq_ctypes",
     "lstsq_numba",
+    "parallel_sleep",
+    "pyomp_num_threads",
     "qsort",
     "test_logging_capi",
+    "with_gil",
+    "without_gil",
 ]
 
 from ._test import (
@@ -40,4 +46,12 @@ from ._test import (
     lstsq_numba,
     qsort,
     test_logging_capi,
+)
+from ._test_module import __file__ as dll
+from ._test_module import (
+    invsqrt,
+    parallel_sleep,
+    pyomp_num_threads,
+    with_gil,
+    without_gil,
 )

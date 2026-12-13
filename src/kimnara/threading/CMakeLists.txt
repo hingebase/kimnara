@@ -8,16 +8,22 @@ kimnara_add_module(_tbb tbb.cpp)
 
 target_link_libraries(_tbb PRIVATE TBB::tbb)
 
-# PyPI package `intel-openmp ==2024.1.0`
-if(NOT APPLE AND NOT DEFINED ENV{CONDA_BUILD})
-    target_include_directories(
-        _openmp
-        PRIVATE
-        "${PYTHON_SYS_PREFIX}/opt/compiler/include"
-    )
-endif()
-
 if(
+    NOT DEFINED ENV{CONDA_BUILD}
+    AND NOT "$ENV{PIXI_ENVIRONMENT_NAME}" STREQUAL "clangd"
+    AND (APPLE AND CMAKE_SYSTEM_PROCESSOR STREQUAL "arm64" OR LINUX)
+)
+    execute_process(
+        COMMAND "${Python_EXECUTABLE}" -m cmeel cmake
+        OUTPUT_VARIABLE CMEEL_PREFIX
+        ERROR_QUIET
+        COMMAND_ERROR_IS_FATAL ANY
+    )
+    target_compile_options(_openmp PRIVATE ${OpenMP_CXX_FLAGS})
+    target_include_directories(_openmp PRIVATE "${CMEEL_PREFIX}/include")
+    target_link_libraries(_openmp PRIVATE omp)
+    target_link_directories(_openmp PRIVATE "${Python_SITEARCH}/numba/openmp/libs/openmp/lib")
+elseif(
     LINUX OR (
         APPLE
         AND CMAKE_SYSTEM_PROCESSOR STREQUAL "x86_64"
@@ -28,7 +34,7 @@ if(
     # https://stackoverflow.com/a/25988011
     target_compile_options(_openmp PRIVATE ${OpenMP_CXX_FLAGS})
     target_link_libraries(_openmp PRIVATE iomp5)
-    if(APPLE OR NOT DEFINED ENV{CONDA_BUILD})
+    if(NOT DEFINED ENV{CONDA_BUILD})
         target_link_directories(_openmp PRIVATE "${PYTHON_SYS_PREFIX}/lib")
     endif()
 else()
@@ -41,6 +47,7 @@ else()
                 _openmp
                 PRIVATE
                 "${PYTHON_SYS_PREFIX}/Library/include"
+                "${PYTHON_SYS_PREFIX}/opt/compiler/include"
             )
             target_link_directories(
                 _openmp
@@ -56,11 +63,18 @@ endif()
 if(UNIX AND NOT DEFINED ENV{CONDA_BUILD})
     if(APPLE)
         set(ORIGIN_TOKEN "@loader_path")
+        if(CMAKE_SYSTEM_PROCESSOR STREQUAL "x86_64")
+            set(OPENMP_RPATH "@loader_path/../../../..")
+        else()
+            set(OPENMP_RPATH "@loader_path/../../numba/openmp/libs/openmp/lib")
+        endif()
     else()
         set(ORIGIN_TOKEN "$ORIGIN")
+        set(OPENMP_RPATH "$ORIGIN/../../numba/openmp/libs/openmp/lib")
     endif()
+    set_target_properties(_openmp PROPERTIES INSTALL_RPATH "${OPENMP_RPATH}")
     set_target_properties(
-        _openmp _tbb
+        _tbb
         PROPERTIES INSTALL_RPATH "${ORIGIN_TOKEN}/../../../.."
     )
 endif()
