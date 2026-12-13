@@ -36,14 +36,14 @@ class BackendUnavailableError(Error):
     """Threading backends cannot be loaded."""
 
 
-# ruff: disable[error-suffix-on-exception-name]
+# ruff: disable[exception-class-without-error-suffix]
 class CacheWarning(UserWarning, Error):
     """Numba caching may not work as expected."""
 
 
 class PerformanceWarning(UserWarning, Error):
     """Performance-related issues that users should be aware of."""
-# ruff: enable[error-suffix-on-exception-name]
+# ruff: enable[exception-class-without-error-suffix]
 
 
 class RedefinitionError(Error):

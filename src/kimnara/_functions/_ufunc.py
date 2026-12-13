@@ -313,7 +313,7 @@ class _UFunc[T](_common.BaseUFuncWrapper[T]):
 
 
 class _NumbaUFuncBase[T, N](_UFunc[T], _common.UFuncWrapper[T]):
-    def __init__(  # ruff: ignore[too-many-arguments]
+    def __init__(  # ruff: ignore[too-many-parameters]
         self,
         wrapped: Callable[..., T],
         *,

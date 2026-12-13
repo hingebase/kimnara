@@ -195,8 +195,8 @@ channels = ["conda-forge", "https://prefix.dev/github-releases", "conda-pypi"]
 [feature.tests.dependencies]
 clang-tools = { workspace = true }
 clangd-tidy = ">=1.1.1"
-ruff = ">=0.17.6"
-tombi = ">=1.11.3"
+ruff = ">=0.17.7"
+tombi = ">=1.12.0"
 
 [feature.tests.target.linux.dependencies]
 clang-23 = "*"
