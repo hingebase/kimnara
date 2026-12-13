@@ -64,7 +64,7 @@ def _pyomp_available() -> tuple[
         }
     ):
         return None
-    from numba.openmp import compiler, omp_get_max_threads, openmp_context  # pyright: ignore[reportMissingImports]  # ruff: ignore[import-outside-top-level]
+    from numba.openmp import compiler, omp_get_max_threads, openmp_context  # pyright: ignore[reportMissingImports, reportMissingTypeStubs]  # ruff: ignore[import-outside-top-level]
     return compiler.CustomCompiler, omp_get_max_threads, openmp_context
 
 
