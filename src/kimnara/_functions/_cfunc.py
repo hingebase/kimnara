@@ -104,6 +104,7 @@ class NumbaCFunc(_CFunc, _common.Dispatchable):
         parallel: bool | str = False,
         pipeline_class: type[compiler.CompilerBase] | None = None,
     ) -> None:
+        _common.validate_arguments(parallel, pipeline_class)
         super().__init__(wrapped)
         argtypes = [arg.to_numba() for arg in self.argtypes]
         restype = self.restype.to_numba()

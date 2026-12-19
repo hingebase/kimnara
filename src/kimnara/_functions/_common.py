@@ -20,6 +20,7 @@ __all__ = [
     "UFuncWrapper",
     "Validator",
     "can_cache",
+    "validate_arguments",
 ]
 
 import abc
@@ -355,16 +356,14 @@ def can_cache(
 ) -> bool:
     if cache is False:
         return False
-    if pipeline_class:
-        for cls in pipeline_class.__mro__:
-            if cls.__module__.startswith("numba.openmp"):
-                if cache:
-                    warnings.warn(
-                        "Cannot cache functions that use PyOMP directly",
-                        kn.CacheWarning,
-                        stacklevel=4,
-                    )
-                return False
+    if _is_pyomp(pipeline_class):
+        if cache:
+            warnings.warn(
+                "Cannot cache functions that use PyOMP directly",
+                kn.CacheWarning,
+                stacklevel=4,
+            )
+        return False
     filename = inspect.getfile(wrapped)
     if wrapped.__closure__:
         if not cache:
@@ -383,6 +382,23 @@ def can_cache(
             stacklevel=4,
         )
     return True
+
+
+def validate_arguments(
+    parallel: object,
+    pipeline_class: type[compiler.CompilerBase] | None,
+) -> None:
+    if parallel and _is_pyomp(pipeline_class):
+        msg = "It's a bad idea to use different threading techniques together"
+        raise kn.threading.BackendConflictError(msg)
+
+
+def _is_pyomp(pipeline_class: type[compiler.CompilerBase] | None) -> bool:
+    if pipeline_class:
+        for cls in pipeline_class.__mro__:
+            if cls.__module__.startswith("numba.openmp"):
+                return True
+    return False
 
 
 # ruff: disable[builtin-parameter-shadowing]

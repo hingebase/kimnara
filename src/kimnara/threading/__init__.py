@@ -15,6 +15,7 @@
 """Threading utilities."""
 
 __all__ = [
+    "BackendConflictError",
     "BackendUnavailableError",
     "OpenMPNumPyVectorize",
     "TBBNumPyVectorize",
@@ -24,7 +25,7 @@ __all__ = [
     "using_backend",
 ]
 
-from kimnara.exceptions import BackendUnavailableError
+from kimnara.exceptions import BackendConflictError, BackendUnavailableError
 
 from ._custom import register_custom_backend, using_backend
 from ._omppool import OpenMPNumPyVectorize, openmp_available

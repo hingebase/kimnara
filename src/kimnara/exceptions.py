@@ -32,6 +32,10 @@ class Error(Exception):
     """Base class for known run-time exceptions in Kimnara."""
 
 
+class BackendConflictError(Error):
+    """Using `kn.threading` along with PyOMP."""
+
+
 class BackendUnavailableError(Error):
     """Threading backends cannot be loaded."""
 
