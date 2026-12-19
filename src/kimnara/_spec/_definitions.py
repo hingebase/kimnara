@@ -35,6 +35,7 @@ from typing import (
 
 import metpy.units  # pyright: ignore[reportMissingTypeStubs]
 import numba.core.types  # pyright: ignore[reportMissingTypeStubs]
+import numpy as np
 import pint
 from optype.typing import AnyComplex
 from typing_extensions import Sentinel, TypeForm
@@ -90,8 +91,10 @@ class Type(_utils.EqMixIn, Iterable["Type"], Sized, abc.ABC):
 
 def scalar(value: AnyComplex) -> complex:
     catch = _Catch([])
-    with warnings.catch_warnings():
-        warnings.simplefilter("error", DeprecationWarning)
+    with warnings.catch_warnings(
+        action="error",
+        category=(DeprecationWarning, np.exceptions.ComplexWarning),
+    ):
         if isinstance(value, SupportsIndex):
             with catch:
                 return operator.index(value)
