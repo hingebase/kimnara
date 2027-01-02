@@ -56,7 +56,7 @@ class BaseDequantifier(_utils.EqMixIn, abc.ABC, Generic[SCT]):  # ruff: ignore[n
                 case "c":
                     error_type = "complex_type"
                 case _:
-                    _utils.unreachable()
+                    kn.ops.unreachable()
             raise pydantic_core.PydanticCustomError(
                 error_type,
                 "{message}",

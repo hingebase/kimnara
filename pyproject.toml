@@ -2,6 +2,7 @@
 requires = [
     "cmeel-libomp >=21.1.8; sys_platform == 'darwin' and platform_machine == 'arm64' or sys_platform == 'linux' and (platform_machine == 'x86_64' or platform_machine == 'aarch64')",
     "nanobind >=2.12.0,<3.0.0",  # https://github.com/wjakob/nanobind/pull/1287
+    "numpy >=2.2.6,<3.0.0",
     "pyomp >=0.4.0,<2.0.0; sys_platform == 'darwin' and platform_machine == 'arm64' or sys_platform == 'linux' and (platform_machine == 'x86_64' or platform_machine == 'aarch64')",
     "scikit-build-core >=0.11.3,<2.0.0",
 

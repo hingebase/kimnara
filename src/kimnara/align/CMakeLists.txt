@@ -18,6 +18,7 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(mimalloc)
 
 kimnara_add_module(_mimalloc mimalloc.cpp)
+target_link_libraries(_mimalloc PRIVATE Python::NumPy)
 
 if(DEFINED mimalloc_CONFIG)
     target_link_libraries(_mimalloc PRIVATE mimalloc)

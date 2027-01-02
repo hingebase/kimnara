@@ -22,10 +22,9 @@ import fractions
 import math
 import threading
 from collections.abc import Callable
-from typing import Any, Never, override
+from typing import TYPE_CHECKING, Any, Never, override
 
 import llvmlite.binding  # pyright: ignore[reportMissingTypeStubs]
-import numba.core.ccallback  # pyright: ignore[reportMissingTypeStubs]
 import numpy as np
 import optype.numpy as onp
 from numpy._core._multiarray_umath import _UFUNC_API  # pyright: ignore[reportUnknownVariableType]  # ruff: ignore[import-private-name]
@@ -35,13 +34,15 @@ from pint.facets.plain import UnitDefinition
 import kimnara as kn
 from kimnara import _spec, _utils
 
+from . import _accel
+
+if TYPE_CHECKING:
+    from kimnara._functions._cfunc import NumbaCFunc
+
 _DecimalLike = decimal.Decimal | fractions.Fraction
 
-_DOC = b"Simplified FMA ufunc where `x2` and `x3` must be scalars."
-_NAME = b"fma"
 _NANF = np.uint32(0x7ff80000)
 _NANF_2 = np.uint64(0x7ff800007ff80000)
-_TYPES = bytes(map(_utils.num, "ffffddddFffFDddD"))
 
 
 class _LogarithmicConverter(definitions.LogarithmicConverter):
@@ -105,30 +106,19 @@ def _fma(x1: object, x2: object, x3: object, /, out: object = None) -> object:
     global _fma  # ruff: ignore[global-statement]
     with _lock:
         if not _cfuncs:
-            compiler = numba.cfunc(  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
-                f"void({ 'CPointer(intp), ' * 3 }voidptr)",
-                cache=_utils.is_editable() is False,
+            cache = _utils.is_editable() is False
+            compiler = kn.cfunc(boundscheck=False, cache=cache, nopython=True)
+            sfma = compiler(_sfma)
+            dfma = compiler(_dfma)
+            csfma = compiler(_csfma)
+            zdfma = compiler(_zdfma)
+            _cfuncs.extend([sfma, dfma, csfma, zdfma])
+            _fma = _accel.fma(
+                sfma.address,
+                dfma.address,
+                csfma.address,
+                zdfma.address,
             )
-            try:
-                for i, impl in enumerate([_sfma, _dfma, _csfma, _zdfma]):
-                    cfunc = compiler(impl)
-                    _cfuncs.append(cfunc)
-                    _func[i] = cfunc.address  # pyright: ignore[reportUnknownMemberType]
-                _fma = PyUFunc_FromFuncAndData(
-                    ctypes.byref(_func),
-                    None,
-                    _TYPES,
-                    4,
-                    3,
-                    1,
-                    -1,  # None
-                    _NAME,
-                    _DOC,
-                    0,
-                )
-            except:
-                _cfuncs.clear()
-                raise
     return _fma(x1, x2, x3, out)
 
 
@@ -180,125 +170,128 @@ def _update(definition: UnitDefinition) -> UnitDefinition:
 
 
 def _sfma(
-    args: "kn.typing.CPointer[np.intp]",
+    _context: "kn.typing.CPointer[Never]",
+    data: "kn.typing.CPointer[np.intp]",
     dimensions: "kn.typing.CPointer[np.intp]",
-    steps: "kn.typing.CPointer[np.intp]",
-    _data: "kn.typing.CPointer[Never]",
-) -> None:
-    out = args[3]
-    out_step = steps[3]
-    if steps[1] | steps[2]:
-        kn.ops.invalid()
+    strides: "kn.typing.CPointer[np.intp]",
+    _auxdata: "kn.typing.CPointer[Never]",
+) -> np.intc:
+    out1 = data[3]
+    os1 = strides[3]
+    if strides[1] | strides[2]:
         for _ in range(dimensions[0]):
-            kn.ops.cast("kn.typing.CPointer[np.uint32]", out)[0] = _NANF
-            out += out_step
-        return
-    in_step = steps[0]
+            kn.ops.cast("kn.typing.CPointer[np.uint32]", out1)[0] = _NANF
+            out1 += os1
+        return kn.ops.unreachable()
+    is1 = strides[0]
 
-    base = args[0]
-    scale = kn.ops.cast("kn.typing.CPointer[np.float32]", args[1])[0]
-    offset = kn.ops.cast("kn.typing.CPointer[np.float32]", args[2])[0]
+    in1 = data[0]
+    in2 = kn.ops.cast("kn.typing.CPointer[np.float32]", data[1])[0]
+    in3 = kn.ops.cast("kn.typing.CPointer[np.float32]", data[2])[0]
     for _ in range(dimensions[0]):
-        kn.ops.cast("kn.typing.CPointer[np.float32]", out)[0] = kn.ops.fma(
-            kn.ops.cast("kn.typing.CPointer[np.float32]", base)[0],
-            scale,
-            offset,
+        kn.ops.cast("kn.typing.CPointer[np.float32]", out1)[0] = kn.ops.fma(
+            kn.ops.cast("kn.typing.CPointer[np.float32]", in1)[0],
+            in2,
+            in3,
         )
-        base += in_step
-        out += out_step
+        in1 += is1
+        out1 += os1
+    return np.intc(0)
 
 
 def _dfma(
-    args: "kn.typing.CPointer[np.intp]",
+    _context: "kn.typing.CPointer[Never]",
+    data: "kn.typing.CPointer[np.intp]",
     dimensions: "kn.typing.CPointer[np.intp]",
-    steps: "kn.typing.CPointer[np.intp]",
-    _data: "kn.typing.CPointer[Never]",
-) -> None:
-    out = args[3]
-    out_step = steps[3]
-    if steps[1] | steps[2]:
-        kn.ops.invalid()
+    strides: "kn.typing.CPointer[np.intp]",
+    _auxdata: "kn.typing.CPointer[Never]",
+) -> np.intc:
+    out1 = data[3]
+    os1 = strides[3]
+    if strides[1] | strides[2]:
         for _ in range(dimensions[0]):
-            kn.ops.cast("kn.typing.CPointer[np.float64]", out)[0] = math.nan
-            out += out_step
-        return
-    in_step = steps[0]
+            kn.ops.cast("kn.typing.CPointer[np.float64]", out1)[0] = math.nan
+            out1 += os1
+        return kn.ops.unreachable()
+    is1 = strides[0]
 
-    base = args[0]
-    scale = kn.ops.cast("kn.typing.CPointer[np.float64]", args[1])[0]
-    offset = kn.ops.cast("kn.typing.CPointer[np.float64]", args[2])[0]
+    in1 = data[0]
+    in2 = kn.ops.cast("kn.typing.CPointer[np.float64]", data[1])[0]
+    in3 = kn.ops.cast("kn.typing.CPointer[np.float64]", data[2])[0]
     for _ in range(dimensions[0]):
-        kn.ops.cast("kn.typing.CPointer[np.float64]", out)[0] = kn.ops.fma(
-            kn.ops.cast("kn.typing.CPointer[np.float64]", base)[0],
-            scale,
-            offset,
+        kn.ops.cast("kn.typing.CPointer[np.float64]", out1)[0] = kn.ops.fma(
+            kn.ops.cast("kn.typing.CPointer[np.float64]", in1)[0],
+            in2,
+            in3,
         )
-        base += in_step
-        out += out_step
+        in1 += is1
+        out1 += os1
+    return np.intc(0)
 
 
 def _csfma(
-    args: "kn.typing.CPointer[np.intp]",
+    _context: "kn.typing.CPointer[Never]",
+    data: "kn.typing.CPointer[np.intp]",
     dimensions: "kn.typing.CPointer[np.intp]",
-    steps: "kn.typing.CPointer[np.intp]",
-    _data: "kn.typing.CPointer[Never]",
-) -> None:
-    out = args[3]
-    out_step = steps[3]
-    if steps[1] | steps[2]:
-        kn.ops.invalid()
+    strides: "kn.typing.CPointer[np.intp]",
+    _auxdata: "kn.typing.CPointer[Never]",
+) -> np.intc:
+    out1 = data[3]
+    os1 = strides[3]
+    if strides[1] | strides[2]:
         for _ in range(dimensions[0]):
-            kn.ops.cast("kn.typing.CPointer[np.uint64]", out)[0] = _NANF_2
-            out += out_step
-        return
-    in_step = steps[0]
+            kn.ops.cast("kn.typing.CPointer[np.uint64]", out1)[0] = _NANF_2
+            out1 += os1
+        return kn.ops.unreachable()
+    is1 = strides[0]
 
-    base = args[0]
-    scale = kn.ops.cast("kn.typing.CPointer[np.float32]", args[1])[0]
-    offset = kn.ops.cast("kn.typing.CPointer[np.float32]", args[2])[0]
+    in1 = data[0]
+    in2 = kn.ops.cast("kn.typing.CPointer[np.float32]", data[1])[0]
+    in3 = kn.ops.cast("kn.typing.CPointer[np.float32]", data[2])[0]
     for _ in range(dimensions[0]):
-        kn.ops.cast("kn.typing.CPointer[np.complex64]", out)[0] = kn.ops.fma(
-            kn.ops.cast("kn.typing.CPointer[np.complex64]", base)[0],
-            scale,
-            offset,
+        kn.ops.cast("kn.typing.CPointer[np.complex64]", out1)[0] = kn.ops.fma(
+            kn.ops.cast("kn.typing.CPointer[np.complex64]", in1)[0],
+            in2,
+            in3,
         )
-        base += in_step
-        out += out_step
+        in1 += is1
+        out1 += os1
+    return np.intc(0)
 
 
 def _zdfma(
-    args: "kn.typing.CPointer[np.intp]",
+    _context: "kn.typing.CPointer[Never]",
+    data: "kn.typing.CPointer[np.intp]",
     dimensions: "kn.typing.CPointer[np.intp]",
-    steps: "kn.typing.CPointer[np.intp]",
-    _data: "kn.typing.CPointer[Never]",
-) -> None:
-    out = args[3]
-    out_step = steps[3]
-    if steps[1] | steps[2]:
-        kn.ops.invalid()
+    strides: "kn.typing.CPointer[np.intp]",
+    _auxdata: "kn.typing.CPointer[Never]",
+) -> np.intc:
+    out1 = data[3]
+    os1 = strides[3]
+    if strides[1] | strides[2]:
         for _ in range(dimensions[0]):
-            ptr = kn.ops.cast("kn.typing.CPointer[np.float64]", out)
+            ptr = kn.ops.cast("kn.typing.CPointer[np.float64]", out1)
             ptr[0] = ptr[1] = math.nan
-            out += out_step
-        return
-    in_step = steps[0]
+            out1 += os1
+        return kn.ops.unreachable()
+    is1 = strides[0]
 
-    base = args[0]
-    scale = kn.ops.cast("kn.typing.CPointer[np.float64]", args[1])[0]
-    offset = kn.ops.cast("kn.typing.CPointer[np.float64]", args[2])[0]
+    in1 = data[0]
+    in2 = kn.ops.cast("kn.typing.CPointer[np.float64]", data[1])[0]
+    in3 = kn.ops.cast("kn.typing.CPointer[np.float64]", data[2])[0]
     for _ in range(dimensions[0]):
-        kn.ops.cast("kn.typing.CPointer[np.complex128]", out)[0] = kn.ops.fma(
-            kn.ops.cast("kn.typing.CPointer[np.complex128]", base)[0],
-            scale,
-            offset,
+        kn.ops.cast("kn.typing.CPointer[np.complex128]", out1)[0] = kn.ops.fma(
+            kn.ops.cast("kn.typing.CPointer[np.complex128]", in1)[0],
+            in2,
+            in3,
         )
-        base += in_step
-        out += out_step
+        in1 += is1
+        out1 += os1
+    return np.intc(0)
 
 
 PyUFunc_FromFuncAndData = _import_umath()
-_cfuncs: list[numba.core.ccallback.CFunc] = []
-_func = (ctypes.c_void_p * 4)()
+_cfuncs: list["NumbaCFunc"] = []
 _lock = threading.Lock()
 if llvmlite.binding.get_host_cpu_features().get("fma"):  # pyright: ignore[reportUnknownMemberType]
     # ruff: disable[private-member-access]

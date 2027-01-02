@@ -214,7 +214,7 @@ def _validation_error(
         case "c":
             error_type = "complex_type"
         case _:
-            _utils.unreachable()
+            kn.ops.unreachable()
     raise pydantic_core.PydanticCustomError(
         error_type,
         "Cannot cast {obj} from dtype('{from}') to dtype('{to}') according to "

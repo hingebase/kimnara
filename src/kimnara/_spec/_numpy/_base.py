@@ -30,7 +30,7 @@ from typing_extensions import TypeForm
 from typing_inspection import introspection
 
 import kimnara as kn
-from kimnara import _spec, _utils
+from kimnara import _spec
 from kimnara._spec import _generic
 from kimnara._typing import Scalar
 
@@ -89,7 +89,7 @@ class ScalarType(Type):
                 case np.complex128:
                     return ctypes.c_double_complex
                 case _:
-                    _utils.unreachable()
+                    kn.ops.unreachable()
         return np.ctypeslib.as_ctypes_type(dtype)
 
     @override

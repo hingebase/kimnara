@@ -21,7 +21,6 @@ __all__ = [
     "is_editable",
     "libc",
     "num",
-    "unreachable",
 ]
 
 import copyreg
@@ -33,7 +32,7 @@ import json
 import operator
 import sys
 from collections.abc import Callable, Sequence
-from typing import TYPE_CHECKING, Any, NoReturn, Protocol, TypeGuard, cast
+from typing import TYPE_CHECKING, Any, Protocol, TypeGuard, cast
 
 import numpy as np
 import numpy.typing as npt
@@ -42,6 +41,7 @@ from numba.core.dispatcher import Dispatcher  # pyright: ignore[reportMissingTyp
 from numba.core.typing.templates import Signature  # pyright: ignore[reportMissingTypeStubs]
 from numpy.lib import _function_base_impl  # ruff: ignore[import-private-name]
 
+import kimnara as kn
 from kimnara._typing import ArrayLike, Scalar
 
 if TYPE_CHECKING:
@@ -71,7 +71,7 @@ class EqMixIn:
     def __init_subclass__(cls) -> None:
         for base in cls.__mro__:
             if "__dict__" in vars(base):
-                unreachable()
+                kn.ops.unreachable()
         super().__init_subclass__()
 
 
@@ -137,11 +137,6 @@ def is_editable() -> bool:
                 case _:
                     return False
     return NotImplemented
-
-
-def unreachable() -> NoReturn:
-    message = "Unreachable"
-    raise AssertionError(message)
 
 
 class _FunctionBase(Protocol):

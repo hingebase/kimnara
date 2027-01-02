@@ -253,7 +253,7 @@ class _ArrayType(_base.Type):
     def to_numba(self) -> numba.core.types.Array:
         ndim = self._ndim
         if ndim is None:
-            _utils.unreachable()
+            kn.ops.unreachable()
 
         # This can be "C" for 1-D arrays with SIMD alignment
         # Waiting for Numba's decision on

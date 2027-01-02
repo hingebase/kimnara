@@ -76,7 +76,7 @@ class _CFunc(_common.Inferable[object]):
     @functools.cached_property
     def _as_parameter_(self) -> "_CFunctionType":
         argtypes = [
-            arg.to_ctypes() or _utils.unreachable()
+            arg.to_ctypes() or kn.ops.unreachable()
             for arg in self.argtypes
         ]
         restype = self.restype.to_ctypes()
@@ -147,7 +147,7 @@ class NumbaCFunc(_CFunc, _common.Dispatchable):
             case int(addr) if addr > 0:
                 return addr
             case _:
-                return _utils.unreachable()
+                return kn.ops.unreachable()
 
 
 class PyCFunc(_CFunc, types.WrapperAddressProtocol):
@@ -162,7 +162,7 @@ class PyCFunc(_CFunc, types.WrapperAddressProtocol):
     @override
     def __wrapper_address__(self) -> int:  # pyright: ignore[reportIncompatibleMethodOverride]
         ptr = ctypes.cast(self._as_parameter_, ctypes.c_void_p)
-        return ptr.value or _utils.unreachable()
+        return ptr.value or kn.ops.unreachable()
 
 
 def _can_convert_from(
