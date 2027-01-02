@@ -2,6 +2,8 @@
 
 #include <mimalloc.h>
 #include <nanobind/nanobind.h>
+#define NPY_TARGET_VERSION NPY_2_2_API_VERSION
+#include <numpy/ndarraytypes.h>
 
 namespace {
 // malloc() guarantees 16-byte alignment on Linux, macOS and Windows
@@ -43,14 +45,12 @@ constexpr decltype(std::realloc) *realloc_funcs[] {
 // https://github.com/inaccel/numpy-allocator/blob/v1.2.1/numpy_allocator.c#L219-L225
 void Destructor(PyObject *handler) {
     if (
-        void *mem_handler = PyCapsule_GetPointer(handler, "mem_handler")
+        auto *mem_handler = reinterpret_cast<PyDataMem_Handler *>(
+            PyCapsule_GetPointer(handler, "mem_handler")
+        )
     ) [[likely]] {
-        // Avoid including NumPy as a build-time dependency.
-        // The data structure is documented at
-        // https://numpy.org/doc/stable/reference/c-api/data_memory.html#c.PyDataMem_Handler
-        uintptr_t allocator = reinterpret_cast<uintptr_t>(mem_handler) + k128;
         // NOLINTBEGIN
-        std::free(*reinterpret_cast<void **>(allocator));
+        std::free(mem_handler->allocator.ctx);
         std::free(mem_handler);
         // NOLINTEND
         return;

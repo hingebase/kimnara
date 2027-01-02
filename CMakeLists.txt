@@ -25,6 +25,7 @@ else()
     set(SKBUILD_PROJECT_NAME kimnara)
     project(${SKBUILD_PROJECT_NAME} LANGUAGES CXX)
     set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+    set(SKBUILD_SABI_COMPONENT Development.SABIModule)
 endif()
 
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -36,7 +37,7 @@ set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON)
 
 find_package(
     Python 3.12.0...<3.16.0
-    REQUIRED Interpreter Development.Module ${SKBUILD_SABI_COMPONENT}
+    REQUIRED Interpreter Development.Module ${SKBUILD_SABI_COMPONENT} NumPy
 )
 
 if(DEFINED SKBUILD_CORE_VERSION)

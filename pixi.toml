@@ -44,7 +44,7 @@ cxx_compiler = ["vs"]
 cxx_compiler_version = ["2026.2"]
 microarch_level = ["1"]
 
-[dependencies]
+[feature.dev.dependencies]
 basedpyright = ">=1.40.2"
 hypothesis = ">=6.155.7"
 pandas-stubs = ">=1.4.2,<4.0.0"
@@ -57,23 +57,24 @@ uv = ">=0.13.14"
 # (Python, Numba) versions is obtained, and all the vertices of the convex hull
 # are tested.
 [environments]
-default = ["py312", "np22", "nb061", "tests"]
-py312np22 = ["py312", "np22", "nb"]
-py312np23 = ["py312", "np23", "nb"]
-py312np23nb062 = ["py312", "np23", "nb062"]
-py312np24 = ["py312", "np24", "nb"]
-py312np24nb064 = ["py312", "np24", "nb064"]
-py312np25 = ["py312", "np25", "nb"]
-py312np25nb067 = ["py312", "np25", "nb067"]
-py313np22 = ["py313", "np22", "nb"]
-py313np22nb061 = ["py313", "np22", "nb061"]
-py313np23nb062 = ["py313", "np23", "nb062"]
-py314np23 = ["py314", "np23", "nb"]
-py314np23nb063 = ["py314", "np23", "nb063"]
-py314np24 = ["py314", "np24", "nb"]
-py314np24nb064 = ["py314", "np24", "nb064"]
-py314np25nb067 = ["py314", "np25", "nb067"]
-py315np25 = ["py315", "np25", "nb"]
+default = ["dev", "py312", "np22", "nb061", "tests"]
+py312np22 = ["dev", "py312", "np22", "nb"]
+py312np23 = ["dev", "py312", "np23", "nb"]
+py312np23nb062 = ["dev", "py312", "np23", "nb062"]
+py312np24 = ["dev", "py312", "np24", "nb"]
+py312np24nb064 = ["dev", "py312", "np24", "nb064"]
+py312np25 = ["dev", "py312", "np25", "nb"]
+py312np25nb067 = ["dev", "py312", "np25", "nb067"]
+py313np22 = ["dev", "py313", "np22", "nb"]
+py313np22nb061 = ["dev", "py313", "np22", "nb061"]
+py313np23nb062 = ["dev", "py313", "np23", "nb062"]
+py314np23 = ["dev", "py314", "np23", "nb"]
+py314np23nb063 = ["dev", "py314", "np23", "nb063"]
+py314np24 = ["dev", "py314", "np24", "nb"]
+py314np24nb064 = ["dev", "py314", "np24", "nb064"]
+py314np25nb067 = ["dev", "py314", "np25", "nb067"]
+py315np25 = ["dev", "py315", "np25", "nb"]
+clangd = ["clangd"]
 
 [feature]
 np22 = { dependencies = { numpy = "==2.2.6" } }
@@ -134,16 +135,8 @@ linux-aarch64 = { dependencies = { libblas = { build = "*_openblas" } } }
 osx = { dependencies = { libblas = { build = "*accelerate" } } }
 win-64 = { dependencies = { libblas = { build = "*_mkl" } } }
 
-[tasks]
+[feature.dev.tasks]
 pytest = "pytest -Werror"
-
-[environments.clangd]
-features = ["clangd"]
-no-default-feature = true
-
-[feature.clangd]
-channels = ["conda-forge", "https://prefix.dev/github-releases"]
-channel-priority = "flexible"
 
 [feature.clangd.dependencies]
 cmake = ">=4.4.0"
@@ -151,6 +144,7 @@ llvm-openmp = ">=11.0.0"
 mimalloc = ">=3.1.5,<4.0.0"
 nanobind = ">=2.12.0,<3.0.0"
 ninja = ">=1.11.1,<2.0.0"
+numpy = ">=2.2.6,<3.0.0"
 python = ">=3.12.0"
 spdlog = ">=1.16.0,<2.0.0"
 tbb-devel = ">=2021.6.0,<=2023.1.0"
