@@ -52,7 +52,7 @@ from typing_extensions import (  # ruff: ignore[deprecated-import]
 from typing_inspection import introspection, typing_objects
 
 import kimnara as kn
-from kimnara import _spec, _utils
+from kimnara import _spec
 
 if TYPE_CHECKING:
     from _typeshed import SupportsGetItem
@@ -149,7 +149,7 @@ class FunctionType(_spec.Type):
     def to_ctypes(self) -> type["ctypes._CFunctionType"]:  # pyright: ignore[reportPrivateUsage]
         return ctypes.CFUNCTYPE(
             self._restype.to_ctypes(),
-            *[t.to_ctypes() or _utils.unreachable() for t in self._argtypes],
+            *[t.to_ctypes() or kn.ops.unreachable() for t in self._argtypes],
         )
 
     @override

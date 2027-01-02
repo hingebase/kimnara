@@ -1,3 +1,4 @@
+#include <array>
 #include <cfenv>
 #include <cmath>
 #include <complex>
@@ -6,6 +7,9 @@
 #include <type_traits>
 
 #include <nanobind/nanobind.h>
+#define NPY_TARGET_VERSION NPY_2_2_API_VERSION
+#include <numpy/ndarraytypes.h>
+#include <numpy/ufuncobject.h>
 
 namespace {
 using PyUFuncGenericFunction
@@ -341,10 +345,121 @@ constexpr PyUFuncGenericFunction scale_funcs[] {
     Scale<std::complex<double>, std::complex<float>>,
     Scale<std::complex<double>, std::complex<double>>,
 };
+
+int FMAPromoter(
+    [[maybe_unused]] PyObject *ufunc,
+    PyArray_DTypeMeta *const *op_dtypes,
+    [[maybe_unused]] PyArray_DTypeMeta *const *signature,
+    PyArray_DTypeMeta **new_op_dtypes
+) {
+    PyArray_DTypeMeta *dtype1 = op_dtypes[0];
+    PyArray_DTypeMeta *dtype2 = &PyArray_DoubleDType;
+    if (dtype1 == &PyArray_PyFloatDType) {
+        dtype1 = &PyArray_DoubleDType;
+    } else if (
+        dtype1 == &PyArray_FloatDType
+        || dtype1 == &PyArray_CFloatDType
+    ) {
+        dtype2 = &PyArray_FloatDType;
+    } else if (
+        dtype1 != &PyArray_DoubleDType
+        && dtype1 != &PyArray_CDoubleDType
+    ) [[unlikely]] {
+        return -1;
+    }
+    if (op_dtypes[3] != nullptr && op_dtypes[3] != dtype1) [[unlikely]] {
+        return -1;
+    }
+    Py_INCREF(reinterpret_cast<PyObject *>(dtype1));
+    Py_INCREF(reinterpret_cast<PyObject *>(dtype1));
+    Py_INCREF(reinterpret_cast<PyObject *>(dtype2));
+    Py_INCREF(reinterpret_cast<PyObject *>(dtype2));
+    new_op_dtypes[0] = new_op_dtypes[3] = dtype1;
+    new_op_dtypes[1] = new_op_dtypes[2] = dtype2;
+    return 0;
+}
+
+auto FusedMultiplyAdd(
+    nanobind::handle sfma,
+    nanobind::handle dfma,
+    nanobind::handle csfma,
+    nanobind::handle zdfma
+) {
+    PyObject *fma = PyUFunc_FromFuncAndData(
+        /*func=*/nullptr,
+        /*data=*/nullptr,
+        /*types=*/nullptr,
+        /*ntypes=*/0,
+        /*nin=*/3,
+        /*nout=*/1,
+        /*identity=*/PyUFunc_None,
+        /*name=*/"fma",
+        /*doc=*/"Simplified FMA ufunc where `x2` and `x3` must be scalars.",
+        /*unused=*/0
+    );
+    PyArray_DTypeMeta *dtypes[4] {
+        &PyArray_FloatDType,
+        &PyArray_FloatDType,
+        &PyArray_FloatDType,
+        &PyArray_FloatDType,
+    };
+    std::array<PyType_Slot, 2> slots {{{
+        .slot = NPY_METH_strided_loop,
+        .pfunc = PyLong_AsVoidPtr(sfma.ptr()),
+    }, {}, }, };
+    PyType_Slot *slot = slots.data();
+    PyArrayMethod_Spec spec {
+        .name = "sfma",
+        .nin = 3,
+        .nout = 1,
+        .casting = NPY_NO_CASTING,
+        .flags = NPY_METH_REQUIRES_PYAPI,
+        .dtypes = reinterpret_cast<PyArray_DTypeMeta **>(dtypes),
+        .slots = slot,
+    };
+    PyUFunc_AddLoopFromSpec(fma, &spec);
+
+    dtypes[0] = dtypes[1] = dtypes[2] = dtypes[3] = &PyArray_DoubleDType;
+    slot->pfunc = PyLong_AsVoidPtr(dfma.ptr());
+    spec.name = "dfma";
+    PyUFunc_AddLoopFromSpec(fma, &spec);
+
+    dtypes[0] = dtypes[3] = &PyArray_CFloatDType;
+    dtypes[1] = dtypes[2] = &PyArray_FloatDType;
+    slot->pfunc = PyLong_AsVoidPtr(csfma.ptr());
+    spec.name = "csfma";
+    PyUFunc_AddLoopFromSpec(fma, &spec);
+
+    dtypes[0] = dtypes[3] = &PyArray_CDoubleDType;
+    dtypes[1] = dtypes[2] = &PyArray_DoubleDType;
+    slot->pfunc = PyLong_AsVoidPtr(zdfma.ptr());
+    spec.name = "zdfma";
+    PyUFunc_AddLoopFromSpec(fma, &spec);
+
+    PyObject *dtype_tuple = PyTuple_Pack(  // NOLINT
+        4,
+        Py_None,
+        &PyArray_PyFloatDType,
+        &PyArray_PyFloatDType,
+        Py_None
+    );
+    PyObject *promoter = PyCapsule_New(
+        reinterpret_cast<void *>(FMAPromoter),
+        "numpy._ufunc_promoter",
+        nullptr
+    );
+    PyUFunc_AddPromoter(fma, dtype_tuple, promoter);
+    Py_DECREF(dtype_tuple);
+    Py_DECREF(promoter);
+    return nanobind::steal(fma);
+}
 }  // namespace
 
 NB_MODULE(_accel, m)  // NOLINT
 {
+    PyArray_ImportNumPyAPI();
+    PyUFunc_ImportUFuncAPI();
+    m.def("fma", FusedMultiplyAdd);
     m.attr("round_funcs") = reinterpret_cast<uintptr_t>(round_funcs);
     m.attr("scale_funcs") = reinterpret_cast<uintptr_t>(scale_funcs);
 }

@@ -456,7 +456,7 @@ class PyGUFunc[T](_GUFunc[T]):
     @property
     @override
     def signature(self) -> str:
-        return self._ufunc.signature or _utils.unreachable()
+        return self._ufunc.signature or kn.ops.unreachable()
 
     @override
     def infer_output(

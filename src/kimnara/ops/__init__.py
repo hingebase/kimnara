@@ -18,8 +18,10 @@ __all__ = [
     "cast",
     "fma",
     "invalid",
+    "unreachable",
 ]
 
 from ._cast import cast_ as cast
 from ._fma import fma
 from ._invalid import invalid
+from ._unreachable import unreachable

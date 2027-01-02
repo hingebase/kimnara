@@ -57,7 +57,7 @@ def cdecl(
     sig = restype.to_numba()(*[arg.to_numba() for arg in argtypes])  # pyright: ignore[reportUnknownVariableType]
     cfunc = ctypes.CFUNCTYPE(
         restype.to_ctypes(),
-        *[arg.to_ctypes() or _utils.unreachable() for arg in argtypes],
+        *[arg.to_ctypes() or kn.ops.unreachable() for arg in argtypes],
     )((function_name, dll))
     signature_holder: Any = types.SimpleNamespace(
         __signature__=pysig.replace(
@@ -109,7 +109,7 @@ def cydecl(
     sig = restype.to_numba()(*[arg.to_numba() for arg in argtypes])  # pyright: ignore[reportUnknownVariableType]
     cfunc = ctypes.CFUNCTYPE(
         restype.to_ctypes(),
-        *[arg.to_ctypes() or _utils.unreachable() for arg in argtypes],
+        *[arg.to_ctypes() or kn.ops.unreachable() for arg in argtypes],
     )(address)  # pyright: ignore[reportUnknownArgumentType]
     signature_holder: Any = types.SimpleNamespace(
         __signature__=pysig.replace(

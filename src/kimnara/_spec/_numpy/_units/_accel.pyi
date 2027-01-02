@@ -14,5 +14,9 @@
 
 from typing import Final
 
+import numpy as np
+
 round_funcs: Final[int]
 scale_funcs: Final[int]
+
+def fma(sfma: int, dfma: int, csfma: int, zdfma: int) -> np.ufunc: ...
